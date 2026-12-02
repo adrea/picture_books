@@ -974,34 +974,161 @@
        2. 中文轻柔朗读模块 (Web Speech API)
        ========================================================================= */
     const ReaderSpeech = (() => {
+      const synth = window.speechSynthesis;
       let speaking = false;
+      let session = 0;        // 朗读会话编号，用于丢弃过期回调
+      let voice = null;
+      let voiceResolved = false;
+
+      /* ---- 1. 挑选最自然的普通话女声 ---- */
+      const NATURAL = /(natural|neural|online|enhanced|premium|siri|azure)/i;
+      const FEMALE = /(xiaoxiao|xiaoyi|xiaoxuan|xiaomo|xiaorui|xiaoshuang|xiaohan|xiaomeng|xiaobei|xiaochen|yunxia|xiaoyan|ting-?ting|mei-?jia|sin-?ji|huihui|yaoyao|female|女)/i;
+      const MALE = /(yunxi|yunyang|yunjian|yunfeng|yunhao|yunye|yunze|yunjia|kangkang|male|男)/i;
+      const ROBOTIC = /(huihui)/i;
+
+      function scoreOf(v) {
+        const name = String(v.name || '');
+        const lower = name.toLowerCase();
+        const lang = String(v.lang || '').toLowerCase().replace('_', '-');
+        const isZh = lang.indexOf('zh') === 0 || /chinese|中文|普通话|國語|国语/.test(name);
+        if (!isZh) return -1;
+        let score = 0;
+        if (lang.indexOf('zh-cn') === 0) score += 40;                       // 优先普通话
+        else if (lang.indexOf('zh-tw') === 0 || lang.indexOf('zh-hk') === 0) score += 12;
+        if (NATURAL.test(lower)) score += 55;                               // 神经网络/增强音色
+        if (lower.indexOf('google') !== -1) score += 34;                    // Google 普通话自然度较好
+        if (FEMALE.test(lower)) score += 24;
+        if (MALE.test(lower)) score -= 60;
+        if (ROBOTIC.test(lower)) score -= 8;
+        if (v.localService === false) score += 10;
+        if (v.default) score += 4;
+        return score;
+      }
+
+      function pickVoice(list) {
+        let best = null;
+        let bestScore = 0;
+        for (let i = 0; i < list.length; i++) {
+          const score = scoreOf(list[i]);
+          if (score > bestScore) { bestScore = score; best = list[i]; }
+        }
+        return best;
+      }
+
+      // 语音列表多为异步加载，首屏 getVoices() 可能为空数组
+      function resolveVoice(done) {
+        if (voiceResolved) { done(voice); return; }
+        const tryPick = () => {
+          const list = (typeof synth.getVoices === 'function' && synth.getVoices()) || [];
+          if (!list.length) return false;
+          voice = pickVoice(list);
+          voiceResolved = true;
+          done(voice);
+          return true;
+        };
+        if (tryPick()) return;
+        let settled = false;
+        const onChange = () => {
+          if (settled) return;
+          if (tryPick()) { settled = true; synth.onvoiceschanged = null; }
+        };
+        synth.onvoiceschanged = onChange;
+        setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          synth.onvoiceschanged = null;
+          voiceResolved = true;
+          voice = pickVoice(synth.getVoices() || []);
+          done(voice);
+        }, 1400);
+      }
+
+      /* ---- 2. 按标点切成短句：停顿自然，也避开浏览器长句截断 ---- */
+      function splitSentences(text) {
+        const clean = String(text || '').replace(/\s+/g, ' ').trim();
+        const rough = clean.match(/[^。！？!?；;]+[。！？!?；;]*/g) || [clean];
+        const out = [];
+        rough.forEach(part => {
+          const sentence = part.trim();
+          if (!sentence) return;
+          if (sentence.length <= 42) { out.push(sentence); return; }
+          let buffer = '';
+          sentence.split(/(?<=[，,、：:])/).forEach(seg => {
+            if (buffer && buffer.length + seg.length > 42) {
+              out.push(buffer.trim());
+              buffer = seg;
+            } else {
+              buffer += seg;
+            }
+          });
+          if (buffer.trim()) out.push(buffer.trim());
+        });
+        return out;
+      }
+
+      function makeUtterance(piece) {
+        const utter = new SpeechSynthesisUtterance(piece);
+        utter.lang = 'zh-CN';
+        if (voice) utter.voice = voice;
+        // 接近真人讲故事的节奏：略慢、音调稍高、音量饱满
+        utter.rate = 0.94;
+        utter.pitch = 1.08;
+        utter.volume = 1;
+        return utter;
+      }
 
       function stop() {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        session += 1;
         speaking = false;
+        try { synth.cancel(); } catch (err) { /* 忽略 */ }
         updateReadButton();
       }
 
       function speak(text) {
-        if (!('speechSynthesis' in window)) return;
+        if (!synth) return;
         stop();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'zh-CN';
-        utter.rate = 0.82; // 轻柔舒缓语速
-        utter.pitch = 1.05;
-        utter.onend = () => {
-          speaking = false;
-          updateReadButton();
-        };
-        utter.onerror = () => {
-          speaking = false;
-          updateReadButton();
-        };
+        const mySession = session;
+        // 不朗读“第 X 页：”这类机械前缀
+        const script = String(text || '').replace(/^\s*第\s*[0-9一二三四五六七八九十]+\s*页\s*[：:]\s*/, '');
+        const pieces = splitSentences(script);
+        if (!pieces.length) return;
+
         speaking = true;
         updateReadButton();
-        window.speechSynthesis.speak(utter);
+
+        resolveVoice(() => {
+          if (mySession !== session) return;
+          let index = 0;
+          const readNext = () => {
+            if (mySession !== session) return;
+            if (index >= pieces.length) {
+              speaking = false;
+              updateReadButton();
+              return;
+            }
+            const piece = pieces[index++];
+            const utter = makeUtterance(piece);
+            utter.onend = () => {
+              if (mySession !== session) return;
+              // 句末留一点呼吸感
+              setTimeout(readNext, /[。！？!?；;]$/.test(piece) ? 220 : 90);
+            };
+            utter.onerror = (event) => {
+              if (mySession !== session) return;
+              if (event && (event.error === 'interrupted' || event.error === 'canceled')) return;
+              speaking = false;
+              updateReadButton();
+            };
+            try {
+              if (synth.paused) synth.resume();
+              synth.speak(utter);
+            } catch (err) {
+              speaking = false;
+              updateReadButton();
+            }
+          };
+          readNext();
+        });
       }
 
       function toggle(text) {
