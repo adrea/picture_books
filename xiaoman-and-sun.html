@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《小满和太阳公公的秘密约定》 · 睡前绘本</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%270.9em%27 font-size=%2790%27>🌙</text></svg>" />
   <style>
     /* =========================================
        1. 基础变量与护眼主题配色
@@ -976,7 +977,7 @@
                 parked = !parked;
                 train.setAttribute('transform', parked ? 'translate(205, 232)' : 'translate(150, 232)');
                 puff.classList.remove('puff-active');
-                void puff.offsetWidth;
+                void puff.getBoundingClientRect();
                 puff.setAttribute('opacity', '1');
                 puff.classList.add('puff-active');
               });
@@ -1137,7 +1138,7 @@
                   e.stopPropagation();
                   SoundFX.twinkle();
                   star.classList.remove('sparkle-active');
-                  void star.offsetWidth;
+                  void star.getBoundingClientRect();
                   star.classList.add('sparkle-active');
                 });
               });
@@ -1213,7 +1214,7 @@
                   e.stopPropagation();
                   SoundFX.birdChirp();
                   bird.classList.remove('hop-active');
-                  void bird.offsetWidth;
+                  void bird.getBoundingClientRect();
                   bird.classList.add('hop-active');
                 });
               });
@@ -1222,7 +1223,7 @@
                   e.stopPropagation();
                   SoundFX.twinkle();
                   dew.classList.remove('sparkle-active');
-                  void dew.offsetWidth;
+                  void dew.getBoundingClientRect();
                   dew.classList.add('sparkle-active');
                 });
               });

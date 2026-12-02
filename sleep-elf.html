@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《偷偷干活的睡觉小精灵》 · 睡前绘本</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%270.9em%27 font-size=%2790%27>🌙</text></svg>" />
   <style>
     /* =========================================
        1. 基础变量与护眼主题配色
@@ -949,7 +950,7 @@
                 e.stopPropagation();
                 SoundFX.lowBattery();
                 bat.classList.remove('sparkle-active');
-                void bat.offsetWidth;
+                void bat.getBoundingClientRect();
                 bat.classList.add('sparkle-active');
                 txt.textContent = '快早睡才能充满电哦！';
               });
@@ -1016,7 +1017,7 @@
                   e.stopPropagation();
                   SoundFX.magicCharge();
                   elf.classList.remove('sparkle-active');
-                  void elf.offsetWidth;
+                  void elf.getBoundingClientRect();
                   elf.classList.add('sparkle-active');
                 });
               });
@@ -1135,7 +1136,7 @@
                 e.stopPropagation();
                 SoundFX.magicCharge();
                 rocket.classList.remove('rocket-active');
-                void rocket.offsetWidth;
+                void rocket.getBoundingClientRect();
                 rocket.classList.add('rocket-active');
               });
             }
