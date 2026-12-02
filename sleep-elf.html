@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《偷偷干活的睡觉小精灵》 · 睡前绘本</title>
+  <style>
+    /* =========================================
+       1. 基础变量与护眼主题配色
+       ========================================= */
+    :root {
+      --font-main: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", "Noto Sans CJK SC", sans-serif;
+      --bg-gradient: linear-gradient(160deg, #1b2442 0%, #2b3560 55%, #3d4373 100%);
+      --card-bg: #fffaf0;
+      --card-border: rgba(255, 238, 205, 0.7);
+      --text-primary: #3b3028;
+      --text-secondary: #6e5d52;
+      --accent: #f3a655;
+      --accent-soft: #fde8c8;
+      --toolbar-bg: rgba(24, 30, 54, 0.65);
+      --toolbar-text: #fdf6e9;
+      --shadow-book: 0 20px 50px rgba(10, 14, 30, 0.45);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --transition-slow: 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* 不同场景的自适应氛围主题 */
+    body.theme-bookshelf {
+      --bg-gradient: linear-gradient(160deg, #18203c 0%, #263159 50%, #3a3f6e 100%);
+    }
+    body.theme-dusk {
+      --bg-gradient: linear-gradient(160deg, #212a4f 0%, #354170 55%, #5b537a 100%);
+      --card-bg: #fff9ee;
+      --accent: #e89c58;
+    }
+    body.theme-night {
+      --bg-gradient: linear-gradient(160deg, #131a33 0%, #1f2b52 55%, #2d3866 100%);
+      --card-bg: #fdf8ec;
+      --accent: #f2b866;
+    }
+    body.theme-magic {
+      --bg-gradient: linear-gradient(160deg, #1a183b 0%, #2d265c 55%, #463570 100%);
+      --card-bg: #fef9ef;
+      --accent: #f5c35c;
+    }
+    body.theme-morning {
+      --bg-gradient: linear-gradient(160deg, #f9d5a7 0%, #fce3b4 45%, #f5b994 100%);
+      --card-bg: #fffdf7;
+      --accent: #eb8c46;
+      --toolbar-bg: rgba(110, 70, 42, 0.55);
+    }
+    body.theme-goodnight {
+      --bg-gradient: linear-gradient(160deg, #0d1226 0%, #161f3d 60%, #1e284d 100%);
+      --card-bg: #f8f2e4;
+      --accent: #f0be67;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-main);
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      transition: background var(--transition-slow);
+      overflow-x: hidden;
+    }
+
+    /* 纸张质感微纹理背景层 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.06;
+      background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px);
+      background-size: 18px 18px;
+    }
+
+    /* 护眼夜灯模式遮罩 */
+    #night-filter {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: rgba(255, 166, 77, 0);
+      backdrop-filter: brightness(1);
+      transition: background 0.5s ease, backdrop-filter 0.5s ease;
+    }
+    body.eye-care #night-filter {
+      background: rgba(235, 138, 45, 0.22);
+      backdrop-filter: brightness(0.72) sepia(0.18);
+    }
+
+    /* =========================================
+       2. 主容器与视图切换
+       ========================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .view {
+      width: 100%;
+      max-width: 1040px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.45s ease;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       3. 书架封面页 (Bookshelf)
+       ========================================= */
+    .shelf-header {
+      text-align: center;
+      color: #fff8eb;
+      margin-bottom: 24px;
+      padding: 0 12px;
+    }
+    .shelf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 240, 200, 0.16);
+      border: 1px solid rgba(255, 240, 200, 0.28);
+      color: #ffe8b3;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .shelf-title {
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: 2px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    }
+    .shelf-subtitle {
+      font-size: clamp(14px, 2.5vw, 16px);
+      color: rgba(255, 248, 235, 0.82);
+      margin: 0;
+    }
+
+    .shelf-tools {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .book-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-book);
+      border: 3px solid rgba(255, 244, 224, 0.85);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      position: relative;
+    }
+    .book-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 26px 55px rgba(8, 12, 28, 0.55);
+    }
+    .book-card:active {
+      transform: scale(0.98);
+    }
+
+    .book-cover-art {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      position: relative;
+      overflow: hidden;
+      background: #1f2a4c;
+    }
+    .book-cover-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .book-card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .book-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #b86c25;
+      background: #fdebd2;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .book-card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 2px 0;
+    }
+    .book-card-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+      flex: 1;
+    }
+    .book-start-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #f3a655, #e3823c);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 16px rgba(227, 130, 60, 0.32);
+    }
+
+    .shelf-footer {
+      margin-top: 24px;
+      color: rgba(255, 245, 225, 0.72);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* =========================================
+       4. 顶部工具栏 (Reader Toolbar)
+       ========================================= */
+    .toolbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 12px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--toolbar-text);
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff9ee;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+    .tool-btn.active {
+      background: #f3a655;
+      border-color: #ffd59e;
+      color: #2c1c0f;
+    }
+
+    .page-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: #ffd37d;
+    }
+
+    /* =========================================
+       5. 绘本跨页 / 竖屏卡片布局
+       ========================================= */
+    .book-stage {
+      width: 100%;
+      position: relative;
+      perspective: 1400px;
+    }
+
+    .book-spread {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-book);
+      border: 3px solid var(--card-border);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      min-height: 500px;
+      position: relative;
+      transition: opacity 0.28s ease, transform 0.32s ease;
+    }
+
+    /* 翻页过渡动画 */
+    .book-spread.flip-next {
+      opacity: 0;
+      transform: translateX(-22px) scale(0.985);
+    }
+    .book-spread.flip-prev {
+      opacity: 0;
+      transform: translateX(22px) scale(0.985);
+    }
+
+    /* 书脊中缝阴影（横屏时显示） */
+    .book-spread::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 51.9%;
+      width: 26px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(80, 55, 30, 0) 0%, rgba(80, 55, 30, 0.1) 50%, rgba(80, 55, 30, 0) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* 左侧插画区 */
+    .illus-pane {
+      position: relative;
+      background: #1b2442;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 320px;
+    }
+    .illus-pane svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .interact-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 26, 48, 0.65);
+      color: #fff6e0;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 240, 200, 0.25);
+      z-index: 4;
+      transition: opacity 0.4s ease;
+    }
+
+    /* 右侧文字区 */
+    .text-pane {
+      padding: 34px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(252, 224, 178, 0.28), transparent 55%),
+        var(--card-bg);
+    }
+
+    .page-meta {
+      font-size: 13px;
+      font-weight: 600;
+      color: #b97538;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      color: #35271e;
+      margin: 0 0 18px;
+      line-height: 1.3;
+    }
+
+    .page-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-paragraphs p {
+      margin: 0;
+      font-size: clamp(16px, 2.1vw, 18.5px);
+      line-height: 1.85;
+      color: #46382e;
+      text-align: justify;
+    }
+
+    .ritual-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ritual-btn {
+      appearance: none;
+      border: none;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .ritual-btn:active { transform: scale(0.96); }
+    .ritual-btn.primary {
+      background: linear-gradient(135deg, #f3a655, #e07b39);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(224, 123, 57, 0.35);
+    }
+    .ritual-btn.secondary {
+      background: #f1e5d3;
+      color: #5b4534;
+    }
+
+    /* 底部翻页控制栏 */
+    .nav-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 250, 240, 0.92);
+      color: #3b2d22;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(10, 14, 30, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .swipe-tip {
+      color: rgba(255, 248, 232, 0.8);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* 左右边缘快捷点击翻页热区（仅在文字区边缘，不遮挡插画互动） */
+    .tap-zone-prev, .tap-zone-next {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .tap-zone-prev { left: 0; }
+    .tap-zone-next { right: 0; }
+
+    /* =========================================
+       6. 手机竖屏响应式适配
+       ========================================= */
+    @media (max-width: 859px) {
+      .app-shell {
+        padding: 10px 10px 18px;
+        justify-content: flex-start;
+      }
+      .book-spread {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .book-spread::after {
+        display: none;
+      }
+      .illus-pane {
+        aspect-ratio: 4 / 3;
+        min-height: 220px;
+      }
+      .text-pane {
+        padding: 20px 20px 22px;
+      }
+      .page-title {
+        margin-bottom: 12px;
+      }
+      .page-paragraphs {
+        gap: 10px;
+      }
+      .page-paragraphs p {
+        font-size: 16px;
+        line-height: 1.75;
+      }
+      .toolbar {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .tool-btn span.btn-label {
+        display: none;
+      }
+      .nav-btn {
+        padding: 11px 18px;
+        font-size: 14px;
+      }
+      .swipe-tip {
+        font-size: 12px;
+      }
+    }
+
+    /* =========================================
+       7. SVG 互动与微动效 CSS
+       ========================================= */
+    .svg-clickable {
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .svg-clickable:hover {
+      filter: brightness(1.06);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .anim-twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    .anim-twinkle-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 2.6s ease-in-out 0.9s infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .anim-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.14); opacity: 0.95; }
+    }
+    .anim-breathe {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: breathe 4.6s ease-in-out infinite;
+    }
+
+    @keyframes puffUp {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
+      100% { transform: translate(-18px, -36px) scale(1.5); opacity: 0; }
+    }
+    .puff-active {
+      animation: puffUp 1.1s ease-out forwards;
+    }
+
+    @keyframes birdHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-14px) rotate(-6deg); }
+      65% { transform: translateY(-4px) rotate(4deg); }
+    }
+    .hop-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: birdHop 0.6s ease;
+    }
+
+    @keyframes sparklePop {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0px #fff); }
+      50% { transform: scale(1.38); filter: drop-shadow(0 0 10px #fff6a8); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0px #fff); }
+    }
+    .sparkle-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sparklePop 0.65s ease;
+    }
+
+    @keyframes rocketLaunch {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      45% { transform: translate(26px, -34px) rotate(-6deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .rocket-active {
+      animation: rocketLaunch 1.1s cubic-bezier(0.25, 0.9, 0.35, 1);
+    }
+
+    @keyframes zzzFloat {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+      30% { opacity: 0.95; }
+      100% { transform: translate(12px, -28px) scale(1.15); opacity: 0; }
+    }
+    .anim-zzz {
+      animation: zzzFloat 3.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="theme-bookshelf">
+  <!-- 护眼夜灯滤镜层 -->
+  <div id="night-filter" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- =====================================
+         视图 1：书架封面选择页
+         ===================================== -->
+    <section id="view-bookshelf" class="view active" aria-label="绘本书架">
+      <header class="shelf-header">
+        <div class="shelf-badge">🌙 亲子睡前共读 · 互动有声绘本</div>
+        <h1 class="shelf-title">《偷偷干活的睡觉小精灵》</h1>
+        <p class="shelf-subtitle">调暗灯光，和宝贝一起等睡觉小精灵出来，把能量充满 100% 吧</p>
+      </header>
+
+      <div class="shelf-tools">
+        <button class="tool-btn" id="shelf-sound-btn" type="button">🔊 音效：开</button>
+        <button class="tool-btn" id="shelf-eyecare-btn" type="button">🌙 护眼夜灯：关</button>
+      </div>
+
+      <div class="books-grid">
+        <!-- 绘本卡片 -->
+        <article class="book-card" data-open-book="0" role="button" tabindex="0">
+          <div class="book-cover-art">
+            <!-- 绘本二封面插画 SVG -->
+            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#19163a"/>
+                  <stop offset="65%" stop-color="#332b66"/>
+                  <stop offset="100%" stop-color="#4e4082"/>
+                </linearGradient>
+                <radialGradient id="c2-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffe794" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#ffe794" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="400" height="250" fill="url(#c2-sky)"/>
+              <circle cx="72" cy="44" r="2.8" fill="#fff5b8" class="anim-twinkle"/>
+              <circle cx="330" cy="48" r="3" fill="#fff5b8" class="anim-twinkle-2"/>
+              <circle cx="290" cy="86" r="2" fill="#fff5b8" class="anim-twinkle"/>
+              <!-- 魔法大树与温暖树洞 -->
+              <path d="M125 250 L145 100 Q200 65 255 100 L275 250 Z" fill="#5c4236"/>
+              <ellipse cx="200" cy="182" rx="46" ry="54" fill="#2d1e18"/>
+              <ellipse cx="200" cy="182" rx="38" ry="46" fill="url(#c2-glow)"/>
+              <!-- 树冠 -->
+              <g fill="#2e5c55">
+                <circle cx="140" cy="88" r="46"/><circle cx="200" cy="64" r="54"/><circle cx="262" cy="88" r="46"/>
+              </g>
+              <!-- 发光睡觉小精灵 -->
+              <g transform="translate(200, 178)" class="anim-float">
+                <circle r="24" fill="#ffe680" opacity="0.28"/>
+                <path d="M-12 6 L0 -18 L12 6 Z" fill="#6cc4a1"/>
+                <circle cy="-8" r="10" fill="#ffe1c4"/>
+                <path d="M-11 -14 L0 -28 L11 -14 Z" fill="#f3a655"/>
+                <circle cx="-3.5" cy="-8" r="1.5" fill="#3a281d"/>
+                <circle cx="3.5" cy="-8" r="1.5" fill="#3a281d"/>
+                <path d="M-3 -4 Q0 -1 3 -4" stroke="#3a281d" stroke-width="1.4" fill="none"/>
+              </g>
+              <!-- 能量罐与星尘 -->
+              <g transform="translate(88, 162)" class="anim-float">
+                <rect x="-16" y="-12" width="32" height="40" rx="8" fill="#8fd3fe" opacity="0.35" stroke="#fff6d1" stroke-width="2"/>
+                <rect x="-12" y="2" width="24" height="22" rx="4" fill="#ffd452"/>
+                <rect x="-10" y="-18" width="20" height="7" rx="3" fill="#c98a4b"/>
+              </g>
+              <!-- 能量电池 -->
+              <g transform="translate(310, 165)" class="anim-float">
+                <rect x="-18" y="-10" width="36" height="44" rx="6" fill="#232c4d" stroke="#ffe794" stroke-width="2.5"/>
+                <rect x="-7" y="-16" width="14" height="6" rx="2" fill="#ffe794"/>
+                <rect x="-12" y="16" width="24" height="12" rx="2" fill="#7be084"/>
+                <rect x="-12" y="0" width="24" height="12" rx="2" fill="#9cf089"/>
+                <text x="0" y="-22" text-anchor="middle" fill="#ffe794" font-size="11" font-weight="bold">100%</text>
+              </g>
+            </svg>
+          </div>
+          <div class="book-card-body">
+            <span class="book-tag">睡前绘本 · 5 页互动</span>
+            <h2 class="book-card-title">《偷偷干活的睡觉小精灵》</h2>
+            <p class="book-card-desc">不想睡觉的豆豆发现了一个大秘密：只有早早关灯闭上眼睛，害羞的睡觉小精灵才会出来帮你充满 100% 的快乐能量！</p>
+            <div class="book-start-btn">📖 打开绘本开始阅读</div>
+          </div>
+        </article>
+      </div>
+
+      <p class="shelf-footer">💡 小提示：翻页时可左右滑动、点击按钮或按键盘方向键；点击插画里的元素还有惊喜互动哦</p>
+    </section>
+
+    <!-- =====================================
+         视图 2：绘本阅读器 (Reader)
+         ===================================== -->
+    <section id="view-reader" class="view" aria-label="绘本阅读器">
+      <!-- 顶部工具栏 -->
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-back" type="button" title="返回书架">
+            📚 <span class="btn-label">书架</span>
+          </button>
+          <div class="page-dots" id="page-dots" aria-label="页码指示"></div>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-read" type="button" title="轻柔朗读本页">
+            🗣️ <span class="btn-label">朗读</span>
+          </button>
+          <button class="tool-btn active" id="btn-sound" type="button" title="开关互动音效">
+            🔊 <span class="btn-label">音效</span>
+          </button>
+          <button class="tool-btn" id="btn-eyecare" type="button" title="护眼夜灯模式">
+            🌙 <span class="btn-label">夜灯</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 绘本主体区域 -->
+      <div class="book-stage" id="book-stage">
+        <div class="book-spread" id="book-spread">
+          <!-- 左侧/上方：互动 SVG 插画 -->
+          <div class="illus-pane" id="illus-pane">
+            <!-- 动态插入对应页的 SVG -->
+          </div>
+
+          <!-- 右侧/下方：故事文字 -->
+          <div class="text-pane" id="text-pane">
+            <div class="tap-zone-prev" id="tap-prev" title="上一页"></div>
+            <div class="tap-zone-next" id="tap-next" title="下一页"></div>
+
+            <div class="page-meta">
+              <span id="book-name-label"></span>
+              <span id="page-num-label"></span>
+            </div>
+            <h2 class="page-title" id="page-title"></h2>
+            <div class="page-paragraphs" id="page-paragraphs"></div>
+            <div class="ritual-actions" id="ritual-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部翻页控制栏 -->
+      <div class="nav-bar">
+        <button class="nav-btn" id="btn-prev" type="button">⬅️ 上一页</button>
+        <span class="swipe-tip" id="swipe-tip">左右滑动或点击按钮翻页</span>
+        <button class="nav-btn" id="btn-next" type="button">下一页 ➡️</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 轻柔睡前音效合成器 (Web Audio API - 零外部资源依赖)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      // 播放单个八音盒音符
+      function playNote(freq, startTime, duration = 0.55, volume = 0.12, type = 'sine') {
+        const c = ensureCtx();
+        if (!c || !enabled) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.chime();
+          return enabled;
+        },
+        // 翻页轻柔风铃声
+        pageTurn() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          playNote(523.25, now, 0.35, 0.08, 'sine');
+          playNote(659.25, now + 0.07, 0.45, 0.07, 'sine');
+        },
+        // 小火车轻柔铃铛声
+        trainBell() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          playNote(783.99, now, 0.4, 0.1, 'triangle');
+          playNote(1046.5, now + 0.16, 0.5, 0.09, 'triangle');
+        },
+        // 星星/露珠闪亮八音盒
+        twinkle() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const notes = [880, 1046.5, 1318.5, 1567.98];
+          const pick = notes[Math.floor(Math.random() * notes.length)];
+          playNote(pick, now, 0.5, 0.09, 'sine');
+          playNote(pick * 1.25, now + 0.09, 0.55, 0.07, 'sine');
+        },
+        // 清晨小鸟啾啾声
+        birdChirp() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1400, now);
+          osc.frequency.exponentialRampToValueAtTime(2200, now + 0.08);
+          osc.frequency.exponentialRampToValueAtTime(1700, now + 0.16);
+          osc.frequency.exponentialRampToValueAtTime(2400, now + 0.24);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        },
+        // 魔法星尘 / 能量充能声
+        magicCharge() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            playNote(n, now + i * 0.08, 0.45, 0.08, 'sine');
+          });
+        },
+        // 低电量轻柔提示音
+        lowBattery() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          playNote(392, now, 0.3, 0.09, 'triangle');
+          playNote(329.63, now + 0.18, 0.4, 0.08, 'triangle');
+        },
+        // 温柔通用提示音
+        chime() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          playNote(659.25, c.currentTime, 0.45, 0.09, 'sine');
+        },
+        // 晚安摇篮曲小片段
+        lullaby() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const melody = [
+            { f: 523.25, t: 0.0 },
+            { f: 659.25, t: 0.35 },
+            { f: 783.99, t: 0.7 },
+            { f: 659.25, t: 1.05 },
+            { f: 587.33, t: 1.45 },
+            { f: 523.25, t: 1.85 }
+          ];
+          melody.forEach(m => playNote(m.f, now + m.t, 0.75, 0.09, 'sine'));
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. 中文轻柔朗读模块 (Web Speech API)
+       ========================================================================= */
+    const ReaderSpeech = (() => {
+      let speaking = false;
+
+      function stop() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        speaking = false;
+        updateReadButton();
+      }
+
+      function speak(text) {
+        if (!('speechSynthesis' in window)) return;
+        stop();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.82; // 轻柔舒缓语速
+        utter.pitch = 1.05;
+        utter.onend = () => {
+          speaking = false;
+          updateReadButton();
+        };
+        utter.onerror = () => {
+          speaking = false;
+          updateReadButton();
+        };
+        speaking = true;
+        updateReadButton();
+        window.speechSynthesis.speak(utter);
+      }
+
+      function toggle(text) {
+        if (speaking) {
+          stop();
+        } else {
+          speak(text);
+        }
+      }
+
+      return { stop, toggle, isSpeaking: () => speaking };
+    })();
+
+    /* =========================================================================
+       3. 绘本数据与定制互动 SVG 插画
+       ========================================================================= */
+    const BOOKS = [
+      {
+        id: 'book2',
+        title: '《偷偷干活的睡觉小精灵》',
+        pages: [
+          // Book 2 - Page 1
+          {
+            title: '第 1 页：不想睡觉的豆豆',
+            theme: 'theme-morning',
+            hint: '✨ 点一点能量电池，看看豆豆为什么没力气',
+            paragraphs: [
+              '豆豆精力超级旺盛，可他最不喜欢睡觉了。',
+              '每天晚上，只要一说“该睡觉啦”，豆豆就把头摇得像拨浪鼓：“不要不要！闭上眼睛什么都看不见，我还想玩！”',
+              '昨晚他又磨磨蹭蹭到很晚才睡。结果第二天早上，太阳都晒到屁股了，豆豆眼皮沉得像挂了大石头，连最喜欢的滑滑梯都爬不动，跑两步就气喘吁吁。'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
+                <rect width="460" height="360" fill="#ffe9bd"/>
+                <!-- 高高的太阳 -->
+                <circle cx="388" cy="64" r="36" fill="#ffbd4a"/>
+                <!-- 草地 -->
+                <path d="M0 265 Q230 245 460 268 L460 360 L0 360 Z" fill="#8bc284"/>
+                <!-- 彩色滑滑梯 -->
+                <g transform="translate(240, 128)">
+                  <rect x="18" y="20" width="12" height="125" rx="4" fill="#d97a54"/>
+                  <rect x="64" y="20" width="12" height="125" rx="4" fill="#d97a54"/>
+                  <rect x="14" y="18" width="66" height="16" rx="6" fill="#f3a655"/>
+                  <path d="M74 30 Q112 95 162 142 L134 146 Q92 98 62 34 Z" fill="#5da9e9"/>
+                </g>
+                <!-- 犯困揉眼睛的豆豆 -->
+                <g transform="translate(125, 222)">
+                  <rect x="-24" y="22" width="48" height="52" rx="14" fill="#689ad4"/>
+                  <circle cx="0" cy="-6" r="28" fill="#ffd9bd"/>
+                  <path d="M-28 -10 Q0 -42 28 -10 Z" fill="#3b2920"/>
+                  <!-- 半睁的困倦眼睛 -->
+                  <line x1="-14" y1="-8" x2="-4" y2="-8" stroke="#3b2920" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="4" y1="-8" x2="14" y2="-8" stroke="#3b2920" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="0" cy="6" r="5" fill="#d97a7a"/>
+                  <!-- 漂浮 Zzz -->
+                  <text x="28" y="-26" fill="#6b5c8a" font-size="18" font-weight="bold" class="anim-zzz">Zzz</text>
+                </g>
+                <!-- 互动低电量电池 -->
+                <g id="b2p1-bat" class="svg-clickable" transform="translate(125, 86)">
+                  <rect x="-36" y="-20" width="72" height="38" rx="8" fill="#303854" stroke="#ffffff" stroke-width="3"/>
+                  <rect x="36" y="-8" width="8" height="14" rx="3" fill="#ffffff"/>
+                  <rect x="-28" y="-12" width="14" height="22" rx="3" fill="#eb5e5e"/>
+                  <text id="b2p1-bat-txt" x="0" y="38" text-anchor="middle" fill="#a84432" font-size="14" font-weight="bold">电量 10% · 好困呀</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const bat = container.querySelector('#b2p1-bat');
+              const txt = container.querySelector('#b2p1-bat-txt');
+              bat.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.lowBattery();
+                bat.classList.remove('sparkle-active');
+                void bat.offsetWidth;
+                bat.classList.add('sparkle-active');
+                txt.textContent = '快早睡才能充满电哦！';
+              });
+            }
+          },
+
+          // Book 2 - Page 2
+          {
+            title: '第 2 页：害羞的睡觉小精灵',
+            theme: 'theme-magic',
+            hint: '✨ 点一点发光的小精灵，洒下金色星尘',
+            paragraphs: [
+              '豆豆撅着嘴问妈妈：“为什么我今天一点力气都没有呀？”',
+              '妈妈神秘地小声说：“因为昨晚你睡太晚，把睡觉小精灵吓跑啦！”',
+              '在每个小朋友的身体里，都住着一群害羞又勤劳的小精灵。只有等小朋友早早关灯、乖乖睡着，它们才会踮着脚尖钻出来干活——有的提着星光水壶帮你悄悄长高，有的挥着金色小扫把扫走疲惫，还有的扛着大电池，把你的身体充满百分百的电力！'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="b2p2-hole" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe794" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="#ffe794" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="460" height="360" fill="#1e1a42"/>
+                <!-- 魔法树干与树洞 -->
+                <path d="M110 360 L140 80 Q230 30 320 80 L350 360 Z" fill="#593f34"/>
+                <ellipse cx="230" cy="225" rx="76" ry="88" fill="#2b1b16"/>
+                <ellipse cx="230" cy="225" rx="68" ry="78" fill="url(#b2p2-hole)"/>
+                <!-- 三个互动小精灵 -->
+                <!-- 1. 星光水壶精灵 -->
+                <g class="b2p2-elf svg-clickable anim-float" transform="translate(110, 175)">
+                  <circle r="28" fill="#ffe68a" opacity="0.24"/>
+                  <path d="M-12 10 L0 -16 L12 10 Z" fill="#6cc4a1"/>
+                  <circle cy="-8" r="11" fill="#ffe1c4"/>
+                  <path d="M-12 -15 L0 -32 L12 -15 Z" fill="#f3a655"/>
+                  <rect x="12" y="-2" width="14" height="12" rx="3" fill="#8fd3fe"/>
+                  <text x="0" y="34" text-anchor="middle" fill="#ffe9ad" font-size="12">帮你长高</text>
+                </g>
+                <!-- 2. 金色小扫把精灵 -->
+                <g class="b2p2-elf svg-clickable anim-float" transform="translate(230, 210)">
+                  <circle r="30" fill="#ffe68a" opacity="0.28"/>
+                  <path d="M-13 12 L0 -16 L13 12 Z" fill="#7fa6f0"/>
+                  <circle cy="-8" r="12" fill="#ffe1c4"/>
+                  <path d="M-13 -15 L0 -33 L13 -15 Z" fill="#e87a90"/>
+                  <line x1="14" y1="-10" x2="26" y2="16" stroke="#f5c35c" stroke-width="3"/>
+                  <polygon points="22,14 32,12 30,24 20,22" fill="#ffd966"/>
+                  <text x="0" y="38" text-anchor="middle" fill="#ffe9ad" font-size="12">扫走疲惫</text>
+                </g>
+                <!-- 3. 扛电池精灵 -->
+                <g class="b2p2-elf svg-clickable anim-float" transform="translate(350, 175)">
+                  <circle r="28" fill="#ffe68a" opacity="0.24"/>
+                  <path d="M-12 10 L0 -16 L12 10 Z" fill="#f09a65"/>
+                  <circle cy="-8" r="11" fill="#ffe1c4"/>
+                  <path d="M-12 -15 L0 -32 L12 -15 Z" fill="#7be084"/>
+                  <rect x="-28" y="-12" width="16" height="24" rx="3" fill="#7be084" stroke="#fff" stroke-width="1.5"/>
+                  <text x="0" y="34" text-anchor="middle" fill="#ffe9ad" font-size="12">充满电力</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              container.querySelectorAll('.b2p2-elf').forEach(elf => {
+                elf.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  SoundFX.magicCharge();
+                  elf.classList.remove('sparkle-active');
+                  void elf.offsetWidth;
+                  elf.classList.add('sparkle-active');
+                });
+              });
+            }
+          },
+
+          // Book 2 - Page 3
+          {
+            title: '第 3 页：把舞台留给小精灵',
+            theme: 'theme-night',
+            hint: '✨ 点一点金色能量罐，帮豆豆装满快乐能量',
+            paragraphs: [
+              '原来睡觉不是浪费时间，而是在给小精灵们腾出干活的时间呀！',
+              '那天晚上，夜幕刚降临，豆豆就主动收好玩具，乖乖钻进了软绵绵的被窝里。',
+              '“小精灵们，我闭眼睛啦，你们快出来干活吧！”豆豆在心里说完，放慢了呼吸。很快，一群闪着微光的小精灵溜了出来，哼着歌谣，往他身体里装进了满满一罐金色的快乐能量。'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
+                <rect width="460" height="360" fill="#162040"/>
+                <!-- 月光窗户 -->
+                <rect x="34" y="32" width="120" height="108" rx="12" fill="#233466" stroke="#e6d6bc" stroke-width="5"/>
+                <path d="M68 58 A20 20 0 1 0 88 86 A15 15 0 1 1 68 58 Z" fill="#ffe799"/>
+                <!-- 熟睡的豆豆小床 -->
+                <g transform="translate(55, 228)">
+                  <rect x="0" y="42" width="235" height="44" rx="10" fill="#8f6347"/>
+                  <rect x="12" y="14" width="52" height="28" rx="10" fill="#ffe6ba"/>
+                  <circle cx="38" cy="18" r="22" fill="#ffd9bd"/>
+                  <path d="M16 14 Q38 -12 60 14 Z" fill="#3a2820"/>
+                  <path d="M29 18 Q34 22 39 18" stroke="#3a2820" stroke-width="2.2" fill="none"/>
+                  <path d="M43 18 Q48 22 53 18" stroke="#3a2820" stroke-width="2.2" fill="none"/>
+                  <path d="M54 10 Q145 -8 225 42 L52 44 Z" fill="#6387c9"/>
+                </g>
+                <!-- 互动快乐能量罐 -->
+                <g id="b2p3-jar" class="svg-clickable" transform="translate(362, 188)">
+                  <rect x="-38" y="-54" width="76" height="106" rx="18" fill="#8fd3fe" opacity="0.22" stroke="#fff3c4" stroke-width="3.5"/>
+                  <rect x="-24" y="-68" width="48" height="16" rx="6" fill="#c98a4b"/>
+                  <!-- 液面高度动态增长 -->
+                  <rect id="b2p3-fill" x="-32" y="10" width="64" height="36" rx="10" fill="#ffd452" style="transition: all 0.5s ease;"/>
+                  <text id="b2p3-pct" x="0" y="76" text-anchor="middle" fill="#ffe8a3" font-size="14" font-weight="bold">快乐能量 40%</text>
+                </g>
+                <!-- 忙碌的小精灵 -->
+                <g class="anim-float" transform="translate(295, 118)">
+                  <circle r="22" fill="#ffe68a" opacity="0.25"/>
+                  <path d="M-10 8 L0 -12 L10 8 Z" fill="#6cc4a1"/>
+                  <circle cy="-6" r="9" fill="#ffe1c4"/>
+                  <path d="M-10 -12 L0 -25 L10 -12 Z" fill="#f3a655"/>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const jar = container.querySelector('#b2p3-jar');
+              const fill = container.querySelector('#b2p3-fill');
+              const pctTxt = container.querySelector('#b2p3-pct');
+              let level = 40;
+              jar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.magicCharge();
+                level = level >= 100 ? 40 : level + 30;
+                const h = Math.round((level / 100) * 86);
+                fill.setAttribute('y', String(46 - h));
+                fill.setAttribute('height', String(h));
+                pctTxt.textContent = level >= 100 ? '快乐能量 100% ✨' : `快乐能量 ${level}%`;
+              });
+            }
+          },
+
+          // Book 2 - Page 4
+          {
+            title: '第 4 页：元气满满的小火箭',
+            theme: 'theme-morning',
+            hint: '✨ 点一点元气小火箭，咻地一下发射！',
+            paragraphs: [
+              '第二天清晨，第一缕阳光刚照进窗户，豆豆就自然醒了。',
+              '他一骨碌坐起来，浑身轻飘飘的，像刚充满电的小火箭！他迎着凉爽的晨风跑出门，不仅第一个玩上了滑滑梯，还觉得自己跑得比昨天更快、跳得比昨天更高了。'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b2p4-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9ad9ff"/>
+                    <stop offset="60%" stop-color="#dff4ff"/>
+                    <stop offset="100%" stop-color="#fff4d6"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="360" fill="url(#b2p4-sky)"/>
+                <!-- 朝阳 -->
+                <circle cx="76" cy="70" r="36" fill="#ffbe4d"/>
+                <!-- 绿草地 -->
+                <path d="M0 258 Q230 225 460 258 L460 360 L0 360 Z" fill="#7bc47f"/>
+                <!-- 彩虹滑滑梯 -->
+                <g transform="translate(245, 132)">
+                  <rect x="16" y="16" width="12" height="122" rx="4" fill="#d97a54"/>
+                  <rect x="64" y="16" width="12" height="122" rx="4" fill="#d97a54"/>
+                  <rect x="12" y="14" width="68" height="16" rx="6" fill="#ffd25a"/>
+                  <path d="M74 28 Q112 92 162 138 L134 142 Q92 96 62 32 Z" fill="#ff7c6e"/>
+                </g>
+                <!-- 100% 满电徽章 -->
+                <g transform="translate(362, 68)">
+                  <rect x="-46" y="-22" width="92" height="44" rx="12" fill="#2c3a59" stroke="#ffe58a" stroke-width="3"/>
+                  <rect x="-38" y="-12" width="76" height="24" rx="6" fill="#7be084"/>
+                  <text x="0" y="6" text-anchor="middle" fill="#1b3b22" font-size="15" font-weight="bold">⚡ 100%</text>
+                </g>
+                <!-- 互动元气小火箭 -->
+                <g id="b2p4-rocket" class="svg-clickable" transform="translate(135, 195)">
+                  <path d="M0 -48 Q26 -14 22 30 L-22 30 Q-26 -14 0 -48 Z" fill="#ffffff" stroke="#e85d5d" stroke-width="4"/>
+                  <path d="M-22 12 L-38 36 L-18 30 Z" fill="#e85d5d"/>
+                  <path d="M22 12 L38 36 L18 30 Z" fill="#e85d5d"/>
+                  <circle cx="0" cy="-6" r="12" fill="#8fd3fe" stroke="#e85d5d" stroke-width="3"/>
+                  <path d="M-10 34 Q0 62 10 34 Z" fill="#ffbe4d"/>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const rocket = container.querySelector('#b2p4-rocket');
+              rocket.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.magicCharge();
+                rocket.classList.remove('rocket-active');
+                void rocket.offsetWidth;
+                rocket.classList.add('rocket-active');
+              });
+            }
+          },
+
+          // Book 2 - Page 5 (晚安小仪式)
+          {
+            title: '第 5 页：晚安小仪式',
+            theme: 'theme-goodnight',
+            hint: '✨ 点击关灯开关，请出睡觉小精灵吧',
+            isEnding: true,
+            paragraphs: [
+              '睡觉小精灵已经在树洞口等我们啦！',
+              '点击关灯盖好被子，让小精灵出来为你充满明天 100% 的能量吧。'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
+                <rect id="b2p5-bg" width="460" height="360" fill="#262952" style="transition: fill 0.8s ease;"/>
+                <!-- 关灯后出现的睡觉小精灵与星尘 -->
+                <g id="b2p5-elves" opacity="0.15" style="transition: opacity 0.9s ease;">
+                  <circle cx="90" cy="70" r="3" fill="#fff5ba" class="anim-twinkle"/>
+                  <circle cx="360" cy="76" r="3" fill="#fff5ba" class="anim-twinkle-2"/>
+                  <text x="230" y="84" text-anchor="middle" fill="#ffe8a8" font-size="22" font-weight="bold">小精灵来为你充电啦 ✨</text>
+                  <g class="anim-float" transform="translate(120, 185)">
+                    <circle r="24" fill="#ffe68a" opacity="0.26"/>
+                    <path d="M-11 10 L0 -14 L11 10 Z" fill="#6cc4a1"/>
+                    <circle cy="-7" r="10" fill="#ffe1c4"/>
+                    <path d="M-11 -13 L0 -28 L11 -13 Z" fill="#f3a655"/>
+                  </g>
+                  <g class="anim-float" transform="translate(340, 185)">
+                    <circle r="24" fill="#ffe68a" opacity="0.26"/>
+                    <path d="M-11 10 L0 -14 L11 10 Z" fill="#7fa6f0"/>
+                    <circle cy="-7" r="10" fill="#ffe1c4"/>
+                    <path d="M-11 -13 L0 -28 L11 -13 Z" fill="#e87a90"/>
+                  </g>
+                </g>
+                <!-- 关灯拉绳按钮 -->
+                <g id="b2p5-switch" class="svg-clickable" transform="translate(230, 212)">
+                  <circle r="54" fill="#ffe599" opacity="0.2"/>
+                  <circle id="b2p5-btn" r="42" fill="#f3a655" stroke="#fff4d1" stroke-width="4" style="transition: fill 0.5s ease;"/>
+                  <text id="b2p5-label" x="0" y="7" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">点击关灯</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const sw = container.querySelector('#b2p5-switch');
+              const bg = container.querySelector('#b2p5-bg');
+              const elves = container.querySelector('#b2p5-elves');
+              const btn = container.querySelector('#b2p5-btn');
+              const label = container.querySelector('#b2p5-label');
+              let dark = false;
+              sw.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dark = !dark;
+                if (dark) {
+                  SoundFX.lullaby();
+                  bg.setAttribute('fill', '#0d1226');
+                  elves.setAttribute('opacity', '1');
+                  btn.setAttribute('fill', '#34416b');
+                  label.textContent = '晚安 🌙';
+                } else {
+                  SoundFX.chime();
+                  bg.setAttribute('fill', '#262952');
+                  elves.setAttribute('opacity', '0.15');
+                  btn.setAttribute('fill', '#f3a655');
+                  label.textContent = '点击关灯';
+                }
+              });
+            }
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       4. 应用状态与渲染控制
+       ========================================================================= */
+    const state = {
+      bookIndex: 0,
+      pageIndex: 0,
+      eyeCare: false,
+      isAnimating: false
+    };
+
+    const elViewShelf = document.getElementById('view-bookshelf');
+    const elViewReader = document.getElementById('view-reader');
+    const elSpread = document.getElementById('book-spread');
+    const elIllus = document.getElementById('illus-pane');
+    const elBookName = document.getElementById('book-name-label');
+    const elPageNum = document.getElementById('page-num-label');
+    const elPageTitle = document.getElementById('page-title');
+    const elParagraphs = document.getElementById('page-paragraphs');
+    const elRitualActions = document.getElementById('ritual-actions');
+    const elDots = document.getElementById('page-dots');
+    const elBtnPrev = document.getElementById('btn-prev');
+    const elBtnNext = document.getElementById('btn-next');
+    const elBtnRead = document.getElementById('btn-read');
+    const elBtnSound = document.getElementById('btn-sound');
+    const elBtnEye = document.getElementById('btn-eyecare');
+    const elShelfSound = document.getElementById('shelf-sound-btn');
+    const elShelfEye = document.getElementById('shelf-eyecare-btn');
+
+    function setTheme(themeClass) {
+      const keepEyeCare = document.body.classList.contains('eye-care');
+      document.body.className = themeClass + (keepEyeCare ? ' eye-care' : '');
+    }
+
+    function updateReadButton() {
+      const speaking = ReaderSpeech.isSpeaking();
+      elBtnRead.classList.toggle('active', speaking);
+      elBtnRead.innerHTML = speaking
+        ? '⏹️ <span class="btn-label">停止</span>'
+        : '🗣️ <span class="btn-label">朗读</span>';
+    }
+
+    function updateToolButtons() {
+      const sOn = SoundFX.isEnabled();
+      elBtnSound.classList.toggle('active', sOn);
+      elBtnSound.innerHTML = sOn
+        ? '🔊 <span class="btn-label">音效</span>'
+        : '🔇 <span class="btn-label">静音</span>';
+      elShelfSound.textContent = sOn ? '🔊 音效：开' : '🔇 音效：关';
+
+      elBtnEye.classList.toggle('active', state.eyeCare);
+      elShelfEye.classList.toggle('active', state.eyeCare);
+      elShelfEye.textContent = state.eyeCare ? '🌙 护眼夜灯：开' : '🌙 护眼夜灯：关';
+      document.body.classList.toggle('eye-care', state.eyeCare);
+    }
+
+    // 打开指定绘本
+    function openBook(bookIdx) {
+      state.bookIndex = bookIdx;
+      state.pageIndex = 0;
+      elViewShelf.classList.remove('active');
+      elViewReader.classList.add('active');
+      SoundFX.pageTurn();
+      renderPage(false);
+    }
+
+    // 返回书架
+    function backToShelf() {
+      ReaderSpeech.stop();
+      elViewReader.classList.remove('active');
+      elViewShelf.classList.add('active');
+      setTheme('theme-bookshelf');
+      SoundFX.chime();
+    }
+
+    // 渲染当前页
+    function renderPage(animateDir) {
+      const book = BOOKS[state.bookIndex];
+      const page = book.pages[state.pageIndex];
+      ReaderSpeech.stop();
+
+      const applyContent = () => {
+        setTheme(page.theme);
+        elBookName.textContent = book.title;
+        elPageNum.textContent = `${state.pageIndex + 1} / ${book.pages.length}`;
+        elPageTitle.textContent = page.title;
+
+        // 渲染段落
+        elParagraphs.innerHTML = page.paragraphs.map(p => `<p>${p}</p>`).join('');
+
+        // 渲染插画与互动提示
+        elIllus.innerHTML = page.svg() + `<div class="interact-hint">${page.hint}</div>`;
+        if (typeof page.bindEvents === 'function') {
+          page.bindEvents(elIllus);
+        }
+
+        // 渲染结尾按钮
+        if (page.isEnding) {
+          elRitualActions.innerHTML = `
+            <button class="ritual-btn primary" id="btn-replay" type="button">🔄 再读一遍</button>
+            <button class="ritual-btn secondary" id="btn-to-shelf" type="button">📚 返回书架</button>
+          `;
+          document.getElementById('btn-replay').addEventListener('click', () => goToPage(0, 'prev'));
+          document.getElementById('btn-to-shelf').addEventListener('click', backToShelf);
+        } else {
+          elRitualActions.innerHTML = '';
+        }
+
+        // 渲染页码点
+        elDots.innerHTML = book.pages.map((_, idx) =>
+          `<span class="dot ${idx === state.pageIndex ? 'active' : ''}" data-dot="${idx}" title="第 ${idx + 1} 页"></span>`
+        ).join('');
+        elDots.querySelectorAll('.dot').forEach(dot => {
+          dot.addEventListener('click', () => {
+            const target = Number(dot.dataset.dot);
+            if (target !== state.pageIndex) {
+              goToPage(target, target > state.pageIndex ? 'next' : 'prev');
+            }
+          });
+        });
+
+        // 按钮状态
+        elBtnPrev.disabled = state.pageIndex === 0;
+        elBtnNext.disabled = state.pageIndex === book.pages.length - 1;
+      };
+
+      if (!animateDir) {
+        applyContent();
+        return;
+      }
+
+      state.isAnimating = true;
+      elSpread.classList.add(animateDir === 'next' ? 'flip-next' : 'flip-prev');
+      setTimeout(() => {
+        applyContent();
+        elSpread.classList.remove('flip-next', 'flip-prev');
+        state.isAnimating = false;
+      }, 220);
+    }
+
+    function goToPage(newIdx, dir) {
+      const book = BOOKS[state.bookIndex];
+      if (state.isAnimating || newIdx < 0 || newIdx >= book.pages.length) return;
+      state.pageIndex = newIdx;
+      SoundFX.pageTurn();
+      renderPage(dir);
+    }
+
+    /* =========================================================================
+       5. 事件绑定：点击、触摸滑动、键盘方向键
+       ========================================================================= */
+    document.querySelectorAll('[data-open-book]').forEach(card => {
+      card.addEventListener('click', () => openBook(Number(card.dataset.openBook)));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openBook(Number(card.dataset.openBook));
+        }
+      });
+    });
+
+    document.getElementById('btn-back').addEventListener('click', backToShelf);
+    elBtnPrev.addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
+    elBtnNext.addEventListener('click', () => goToPage(state.pageIndex + 1, 'next'));
+    document.getElementById('tap-prev').addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
+    document.getElementById('tap-next').addEventListener('click', () => goToPage(state.pageIndex + 1, 'next'));
+
+    // 音效与护眼模式开关
+    const handleToggleSound = () => { SoundFX.toggle(); updateToolButtons(); };
+    const handleToggleEye = () => { state.eyeCare = !state.eyeCare; SoundFX.chime(); updateToolButtons(); };
+    elBtnSound.addEventListener('click', handleToggleSound);
+    elShelfSound.addEventListener('click', handleToggleSound);
+    elBtnEye.addEventListener('click', handleToggleEye);
+    elShelfEye.addEventListener('click', handleToggleEye);
+
+    // 朗读按钮
+    elBtnRead.addEventListener('click', () => {
+      const page = BOOKS[state.bookIndex].pages[state.pageIndex];
+      const text = `${page.title}。${page.paragraphs.join(' ')}`;
+      ReaderSpeech.toggle(text);
+    });
+
+    // 键盘左右翻页
+    window.addEventListener('keydown', (e) => {
+      if (!elViewReader.classList.contains('active')) return;
+      if (e.key === 'ArrowRight') goToPage(state.pageIndex + 1, 'next');
+      if (e.key === 'ArrowLeft') goToPage(state.pageIndex - 1, 'prev');
+    });
+
+    // 手机/平板左右滑动手势
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stage = document.getElementById('book-stage');
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goToPage(state.pageIndex + 1, 'next');
+        else goToPage(state.pageIndex - 1, 'prev');
+      }
+    }, { passive: true });
+
+    // 初始化按钮状态
+    if (!('speechSynthesis' in window)) {
+      elBtnRead.style.display = 'none';
+    }
+    updateToolButtons();
+  </script>
+</body>
+</html>
