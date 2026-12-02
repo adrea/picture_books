@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《偷偷干活的睡觉小精灵》 · 睡前绘本</title>
   <style>
     /* =========================================
@@ -26,9 +26,6 @@
     }
 
     /* 不同场景的自适应氛围主题 */
-    body.theme-bookshelf {
-      --bg-gradient: linear-gradient(160deg, #18203c 0%, #263159 50%, #3a3f6e 100%);
-    }
     body.theme-dusk {
       --bg-gradient: linear-gradient(160deg, #212a4f 0%, #354170 55%, #5b537a 100%);
       --card-bg: #fff9ee;
@@ -108,11 +105,12 @@
       position: relative;
       z-index: 1;
       min-height: 100vh;
+      min-height: 100dvh; /* 手机地址栏收起/展开时高度自适应 */
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
     }
 
     .view {
@@ -133,142 +131,7 @@
     }
 
     /* =========================================
-       3. 书架封面页 (Bookshelf)
-       ========================================= */
-    .shelf-header {
-      text-align: center;
-      color: #fff8eb;
-      margin-bottom: 24px;
-      padding: 0 12px;
-    }
-    .shelf-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 240, 200, 0.16);
-      border: 1px solid rgba(255, 240, 200, 0.28);
-      color: #ffe8b3;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      letter-spacing: 1px;
-      margin-bottom: 12px;
-    }
-    .shelf-title {
-      font-size: clamp(26px, 5vw, 38px);
-      font-weight: 700;
-      margin: 0 0 8px;
-      letter-spacing: 2px;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
-    }
-    .shelf-subtitle {
-      font-size: clamp(14px, 2.5vw, 16px);
-      color: rgba(255, 248, 235, 0.82);
-      margin: 0;
-    }
-
-    .shelf-tools {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .books-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      width: 100%;
-      max-width: 820px;
-    }
-
-    .book-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-book);
-      border: 3px solid rgba(255, 244, 224, 0.85);
-      cursor: pointer;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      text-align: left;
-      position: relative;
-    }
-    .book-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 26px 55px rgba(8, 12, 28, 0.55);
-    }
-    .book-card:active {
-      transform: scale(0.98);
-    }
-
-    .book-cover-art {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      position: relative;
-      overflow: hidden;
-      background: #1f2a4c;
-    }
-    .book-cover-art svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .book-card-body {
-      padding: 18px 20px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .book-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: #b86c25;
-      background: #fdebd2;
-      align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .book-card-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 2px 0;
-    }
-    .book-card-desc {
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      margin: 0 0 10px;
-      flex: 1;
-    }
-    .book-start-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: linear-gradient(135deg, #f3a655, #e3823c);
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 11px 18px;
-      border-radius: 14px;
-      box-shadow: 0 6px 16px rgba(227, 130, 60, 0.32);
-    }
-
-    .shelf-footer {
-      margin-top: 24px;
-      color: rgba(255, 245, 225, 0.72);
-      font-size: 13px;
-      text-align: center;
-    }
-
-    /* =========================================
-       4. 顶部工具栏 (Reader Toolbar)
+       3. 顶部工具栏 (Reader Toolbar)
        ========================================= */
     .toolbar {
       width: 100%;
@@ -341,7 +204,7 @@
     }
 
     /* =========================================
-       5. 绘本跨页 / 竖屏卡片布局
+       4. 绘本跨页 / 竖屏卡片布局
        ========================================= */
     .book-stage {
       width: 100%;
@@ -538,9 +401,10 @@
     }
 
     .swipe-tip {
-      color: rgba(255, 248, 232, 0.8);
+      color: rgba(255, 248, 232, 0.85);
       font-size: 13px;
       text-align: center;
+      text-shadow: 0 1px 6px rgba(20, 14, 8, 0.35); /* 浅色主题下保持可读 */
     }
 
     /* 左右边缘快捷点击翻页热区（仅在文字区边缘，不遮挡插画互动） */
@@ -556,11 +420,24 @@
     .tap-zone-next { right: 0; }
 
     /* =========================================
-       6. 手机竖屏响应式适配
+       5. 多设备响应式适配（PC / 平板 / 手机）
        ========================================= */
+
+    /* 触屏基础体验：去除点按高亮、避免双击缩放误触 */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .tool-btn, .nav-btn, .ritual-btn, .dot, .tap-zone-prev, .tap-zone-next {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 平板竖屏（如小米 Pad ~800px 宽）：单列大图 + 接近成书的字号 */
     @media (max-width: 859px) {
       .app-shell {
-        padding: 10px 10px 18px;
+        padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
         justify-content: flex-start;
       }
       .book-spread {
@@ -571,14 +448,56 @@
         display: none;
       }
       .illus-pane {
-        aspect-ratio: 4 / 3;
+        aspect-ratio: 16 / 10;
         min-height: 220px;
       }
       .text-pane {
-        padding: 20px 20px 22px;
+        padding: 26px 26px 28px;
       }
       .page-title {
-        margin-bottom: 12px;
+        margin-bottom: 14px;
+      }
+      .page-paragraphs {
+        gap: 12px;
+      }
+      .page-paragraphs p {
+        font-size: 17px;
+        line-height: 1.8;
+      }
+      .toolbar {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .tool-btn {
+        padding: 10px 14px;
+      }
+      .nav-btn {
+        padding: 12px 20px;
+        font-size: 15px;
+      }
+      .swipe-tip {
+        font-size: 13px;
+      }
+    }
+
+    /* 手机竖屏（如小米 15 ~400px 宽）：收紧留白，工具栏只留图标 */
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 8px 8px calc(14px + env(safe-area-inset-bottom));
+      }
+      .illus-pane {
+        aspect-ratio: 4 / 3;
+        min-height: 200px;
+      }
+      .text-pane {
+        padding: 20px 18px 22px;
+      }
+      .page-meta {
+        font-size: 12px;
+      }
+      .page-title {
+        font-size: 21px;
+        margin-bottom: 10px;
       }
       .page-paragraphs {
         gap: 10px;
@@ -595,7 +514,7 @@
         display: none;
       }
       .nav-btn {
-        padding: 11px 18px;
+        padding: 11px 16px;
         font-size: 14px;
       }
       .swipe-tip {
@@ -603,8 +522,89 @@
       }
     }
 
+    /* 手机横屏（高度受限）：恢复左右分栏，保证一屏读完不滚动 */
+    @media (max-height: 560px) and (orientation: landscape) {
+      .app-shell {
+        height: 100dvh;
+        min-height: 0;
+        padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+        justify-content: flex-start;
+      }
+      .view {
+        height: 100%;
+        min-height: 0;
+      }
+      .book-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .book-spread {
+        flex: 1;
+        grid-template-columns: 1.1fr 1fr;
+        min-height: 0;
+      }
+      .book-spread::after {
+        display: none;
+      }
+      .illus-pane {
+        min-height: 0;
+        height: 100%;
+      }
+      .text-pane {
+        overflow-y: auto;
+        padding: 12px 22px 14px;
+      }
+      .page-meta {
+        margin-bottom: 4px;
+      }
+      .page-title {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .page-paragraphs {
+        gap: 7px;
+      }
+      .page-paragraphs p {
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .ritual-actions {
+        margin-top: 12px;
+      }
+      .toolbar {
+        padding: 6px 10px;
+      }
+      .tool-btn span.btn-label {
+        display: none;
+      }
+      .nav-bar {
+        margin-top: 8px;
+      }
+      .nav-btn {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+      .swipe-tip {
+        font-size: 11px;
+      }
+    }
+
+    /* 大屏 PC（≥1400px）：放宽版面，正文更舒展 */
+    @media (min-width: 1400px) {
+      .view {
+        max-width: 1140px;
+      }
+      .text-pane {
+        padding: 38px 42px 30px;
+      }
+      .page-paragraphs p {
+        font-size: 19px;
+      }
+    }
+
     /* =========================================
-       7. SVG 互动与微动效 CSS
+       6. SVG 互动与微动效 CSS
        ========================================= */
     .svg-clickable {
       cursor: pointer;
@@ -696,110 +696,25 @@
     }
   </style>
 </head>
-<body class="theme-bookshelf">
+<body class="theme-morning">
   <!-- 护眼夜灯滤镜层 -->
   <div id="night-filter" aria-hidden="true"></div>
 
   <div class="app-shell">
     <!-- =====================================
-         视图 1：书架封面选择页
+         绘本阅读器 (Reader)
          ===================================== -->
-    <section id="view-bookshelf" class="view active" aria-label="绘本书架">
-      <header class="shelf-header">
-        <div class="shelf-badge">🌙 亲子睡前共读 · 互动有声绘本</div>
-        <h1 class="shelf-title">《偷偷干活的睡觉小精灵》</h1>
-        <p class="shelf-subtitle">调暗灯光，和宝贝一起等睡觉小精灵出来，把能量充满 100% 吧</p>
-      </header>
-
-      <div class="shelf-tools">
-        <button class="tool-btn" id="shelf-sound-btn" type="button">🔊 音效：开</button>
-        <button class="tool-btn" id="shelf-eyecare-btn" type="button">🌙 护眼夜灯：关</button>
-      </div>
-
-      <div class="books-grid">
-        <!-- 绘本卡片 -->
-        <article class="book-card" data-open-book="0" role="button" tabindex="0">
-          <div class="book-cover-art">
-            <!-- 绘本二封面插画 SVG -->
-            <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#19163a"/>
-                  <stop offset="65%" stop-color="#332b66"/>
-                  <stop offset="100%" stop-color="#4e4082"/>
-                </linearGradient>
-                <radialGradient id="c2-glow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#ffe794" stop-opacity="0.9"/>
-                  <stop offset="100%" stop-color="#ffe794" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect width="400" height="250" fill="url(#c2-sky)"/>
-              <circle cx="72" cy="44" r="2.8" fill="#fff5b8" class="anim-twinkle"/>
-              <circle cx="330" cy="48" r="3" fill="#fff5b8" class="anim-twinkle-2"/>
-              <circle cx="290" cy="86" r="2" fill="#fff5b8" class="anim-twinkle"/>
-              <!-- 魔法大树与温暖树洞 -->
-              <path d="M125 250 L145 100 Q200 65 255 100 L275 250 Z" fill="#5c4236"/>
-              <ellipse cx="200" cy="182" rx="46" ry="54" fill="#2d1e18"/>
-              <ellipse cx="200" cy="182" rx="38" ry="46" fill="url(#c2-glow)"/>
-              <!-- 树冠 -->
-              <g fill="#2e5c55">
-                <circle cx="140" cy="88" r="46"/><circle cx="200" cy="64" r="54"/><circle cx="262" cy="88" r="46"/>
-              </g>
-              <!-- 发光睡觉小精灵 -->
-              <g transform="translate(200, 178)" class="anim-float">
-                <circle r="24" fill="#ffe680" opacity="0.28"/>
-                <path d="M-12 6 L0 -18 L12 6 Z" fill="#6cc4a1"/>
-                <circle cy="-8" r="10" fill="#ffe1c4"/>
-                <path d="M-11 -14 L0 -28 L11 -14 Z" fill="#f3a655"/>
-                <circle cx="-3.5" cy="-8" r="1.5" fill="#3a281d"/>
-                <circle cx="3.5" cy="-8" r="1.5" fill="#3a281d"/>
-                <path d="M-3 -4 Q0 -1 3 -4" stroke="#3a281d" stroke-width="1.4" fill="none"/>
-              </g>
-              <!-- 能量罐与星尘 -->
-              <g transform="translate(88, 162)" class="anim-float">
-                <rect x="-16" y="-12" width="32" height="40" rx="8" fill="#8fd3fe" opacity="0.35" stroke="#fff6d1" stroke-width="2"/>
-                <rect x="-12" y="2" width="24" height="22" rx="4" fill="#ffd452"/>
-                <rect x="-10" y="-18" width="20" height="7" rx="3" fill="#c98a4b"/>
-              </g>
-              <!-- 能量电池 -->
-              <g transform="translate(310, 165)" class="anim-float">
-                <rect x="-18" y="-10" width="36" height="44" rx="6" fill="#232c4d" stroke="#ffe794" stroke-width="2.5"/>
-                <rect x="-7" y="-16" width="14" height="6" rx="2" fill="#ffe794"/>
-                <rect x="-12" y="16" width="24" height="12" rx="2" fill="#7be084"/>
-                <rect x="-12" y="0" width="24" height="12" rx="2" fill="#9cf089"/>
-                <text x="0" y="-22" text-anchor="middle" fill="#ffe794" font-size="11" font-weight="bold">100%</text>
-              </g>
-            </svg>
-          </div>
-          <div class="book-card-body">
-            <span class="book-tag">睡前绘本 · 5 页互动</span>
-            <h2 class="book-card-title">《偷偷干活的睡觉小精灵》</h2>
-            <p class="book-card-desc">不想睡觉的豆豆发现了一个大秘密：只有早早关灯闭上眼睛，害羞的睡觉小精灵才会出来帮你充满 100% 的快乐能量！</p>
-            <div class="book-start-btn">📖 打开绘本开始阅读</div>
-          </div>
-        </article>
-      </div>
-
-      <p class="shelf-footer">💡 小提示：翻页时可左右滑动、点击按钮或按键盘方向键；点击插画里的元素还有惊喜互动哦</p>
-    </section>
-
-    <!-- =====================================
-         视图 2：绘本阅读器 (Reader)
-         ===================================== -->
-    <section id="view-reader" class="view" aria-label="绘本阅读器">
+    <section id="view-reader" class="view active" aria-label="绘本阅读器">
       <!-- 顶部工具栏 -->
       <div class="toolbar">
         <div class="tool-group">
-          <button class="tool-btn" id="btn-back" type="button" title="返回书架">
-            📚 <span class="btn-label">书架</span>
+          <button class="tool-btn" id="btn-back" type="button" title="回到绘本目录">
+            🏠 <span class="btn-label">目录</span>
           </button>
           <div class="page-dots" id="page-dots" aria-label="页码指示"></div>
         </div>
 
         <div class="tool-group">
-          <button class="tool-btn" id="btn-read" type="button" title="轻柔朗读本页">
-            🗣️ <span class="btn-label">朗读</span>
-          </button>
           <button class="tool-btn active" id="btn-sound" type="button" title="开关互动音效">
             🔊 <span class="btn-label">音效</span>
           </button>
@@ -975,179 +890,7 @@
     })();
 
     /* =========================================================================
-       2. 中文轻柔朗读模块 (Web Speech API)
-       ========================================================================= */
-    const ReaderSpeech = (() => {
-      const synth = window.speechSynthesis;
-      let speaking = false;
-      let session = 0;        // 朗读会话编号，用于丢弃过期回调
-      let voice = null;
-      let voiceResolved = false;
-
-      /* ---- 1. 挑选最自然的普通话女声 ---- */
-      const NATURAL = /(natural|neural|online|enhanced|premium|siri|azure)/i;
-      const FEMALE = /(xiaoxiao|xiaoyi|xiaoxuan|xiaomo|xiaorui|xiaoshuang|xiaohan|xiaomeng|xiaobei|xiaochen|yunxia|xiaoyan|ting-?ting|mei-?jia|sin-?ji|huihui|yaoyao|female|女)/i;
-      const MALE = /(yunxi|yunyang|yunjian|yunfeng|yunhao|yunye|yunze|yunjia|kangkang|male|男)/i;
-      const ROBOTIC = /(huihui)/i;
-
-      function scoreOf(v) {
-        const name = String(v.name || '');
-        const lower = name.toLowerCase();
-        const lang = String(v.lang || '').toLowerCase().replace('_', '-');
-        const isZh = lang.indexOf('zh') === 0 || /chinese|中文|普通话|國語|国语/.test(name);
-        if (!isZh) return -1;
-        let score = 0;
-        if (lang.indexOf('zh-cn') === 0) score += 40;                       // 优先普通话
-        else if (lang.indexOf('zh-tw') === 0 || lang.indexOf('zh-hk') === 0) score += 12;
-        if (NATURAL.test(lower)) score += 55;                               // 神经网络/增强音色
-        if (lower.indexOf('google') !== -1) score += 34;                    // Google 普通话自然度较好
-        if (FEMALE.test(lower)) score += 24;
-        if (MALE.test(lower)) score -= 60;
-        if (ROBOTIC.test(lower)) score -= 8;
-        if (v.localService === false) score += 10;
-        if (v.default) score += 4;
-        return score;
-      }
-
-      function pickVoice(list) {
-        let best = null;
-        let bestScore = 0;
-        for (let i = 0; i < list.length; i++) {
-          const score = scoreOf(list[i]);
-          if (score > bestScore) { bestScore = score; best = list[i]; }
-        }
-        return best;
-      }
-
-      // 语音列表多为异步加载，首屏 getVoices() 可能为空数组
-      function resolveVoice(done) {
-        if (voiceResolved) { done(voice); return; }
-        const tryPick = () => {
-          const list = (typeof synth.getVoices === 'function' && synth.getVoices()) || [];
-          if (!list.length) return false;
-          voice = pickVoice(list);
-          voiceResolved = true;
-          done(voice);
-          return true;
-        };
-        if (tryPick()) return;
-        let settled = false;
-        const onChange = () => {
-          if (settled) return;
-          if (tryPick()) { settled = true; synth.onvoiceschanged = null; }
-        };
-        synth.onvoiceschanged = onChange;
-        setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          synth.onvoiceschanged = null;
-          voiceResolved = true;
-          voice = pickVoice(synth.getVoices() || []);
-          done(voice);
-        }, 1400);
-      }
-
-      /* ---- 2. 按标点切成短句：停顿自然，也避开浏览器长句截断 ---- */
-      function splitSentences(text) {
-        const clean = String(text || '').replace(/\s+/g, ' ').trim();
-        const rough = clean.match(/[^。！？!?；;]+[。！？!?；;]*/g) || [clean];
-        const out = [];
-        rough.forEach(part => {
-          const sentence = part.trim();
-          if (!sentence) return;
-          if (sentence.length <= 42) { out.push(sentence); return; }
-          let buffer = '';
-          sentence.split(/(?<=[，,、：:])/).forEach(seg => {
-            if (buffer && buffer.length + seg.length > 42) {
-              out.push(buffer.trim());
-              buffer = seg;
-            } else {
-              buffer += seg;
-            }
-          });
-          if (buffer.trim()) out.push(buffer.trim());
-        });
-        return out;
-      }
-
-      function makeUtterance(piece) {
-        const utter = new SpeechSynthesisUtterance(piece);
-        utter.lang = 'zh-CN';
-        if (voice) utter.voice = voice;
-        // 接近真人讲故事的节奏：略慢、音调稍高、音量饱满
-        utter.rate = 0.94;
-        utter.pitch = 1.08;
-        utter.volume = 1;
-        return utter;
-      }
-
-      function stop() {
-        session += 1;
-        speaking = false;
-        try { synth.cancel(); } catch (err) { /* 忽略 */ }
-        updateReadButton();
-      }
-
-      function speak(text) {
-        if (!synth) return;
-        stop();
-        const mySession = session;
-        // 不朗读“第 X 页：”这类机械前缀
-        const script = String(text || '').replace(/^\s*第\s*[0-9一二三四五六七八九十]+\s*页\s*[：:]\s*/, '');
-        const pieces = splitSentences(script);
-        if (!pieces.length) return;
-
-        speaking = true;
-        updateReadButton();
-
-        resolveVoice(() => {
-          if (mySession !== session) return;
-          let index = 0;
-          const readNext = () => {
-            if (mySession !== session) return;
-            if (index >= pieces.length) {
-              speaking = false;
-              updateReadButton();
-              return;
-            }
-            const piece = pieces[index++];
-            const utter = makeUtterance(piece);
-            utter.onend = () => {
-              if (mySession !== session) return;
-              // 句末留一点呼吸感
-              setTimeout(readNext, /[。！？!?；;]$/.test(piece) ? 220 : 90);
-            };
-            utter.onerror = (event) => {
-              if (mySession !== session) return;
-              if (event && (event.error === 'interrupted' || event.error === 'canceled')) return;
-              speaking = false;
-              updateReadButton();
-            };
-            try {
-              if (synth.paused) synth.resume();
-              synth.speak(utter);
-            } catch (err) {
-              speaking = false;
-              updateReadButton();
-            }
-          };
-          readNext();
-        });
-      }
-
-      function toggle(text) {
-        if (speaking) {
-          stop();
-        } else {
-          speak(text);
-        }
-      }
-
-      return { stop, toggle, isSpeaking: () => speaking };
-    })();
-
-    /* =========================================================================
-       3. 绘本数据与定制互动 SVG 插画
+       2. 绘本数据与定制互动 SVG 插画
        ========================================================================= */
     const BOOKS = [
       {
@@ -1468,7 +1211,7 @@
     ];
 
     /* =========================================================================
-       4. 应用状态与渲染控制
+       3. 应用状态与渲染控制
        ========================================================================= */
     const state = {
       bookIndex: 0,
@@ -1477,8 +1220,6 @@
       isAnimating: false
     };
 
-    const elViewShelf = document.getElementById('view-bookshelf');
-    const elViewReader = document.getElementById('view-reader');
     const elSpread = document.getElementById('book-spread');
     const elIllus = document.getElementById('illus-pane');
     const elBookName = document.getElementById('book-name-label');
@@ -1489,23 +1230,12 @@
     const elDots = document.getElementById('page-dots');
     const elBtnPrev = document.getElementById('btn-prev');
     const elBtnNext = document.getElementById('btn-next');
-    const elBtnRead = document.getElementById('btn-read');
     const elBtnSound = document.getElementById('btn-sound');
     const elBtnEye = document.getElementById('btn-eyecare');
-    const elShelfSound = document.getElementById('shelf-sound-btn');
-    const elShelfEye = document.getElementById('shelf-eyecare-btn');
 
     function setTheme(themeClass) {
       const keepEyeCare = document.body.classList.contains('eye-care');
       document.body.className = themeClass + (keepEyeCare ? ' eye-care' : '');
-    }
-
-    function updateReadButton() {
-      const speaking = ReaderSpeech.isSpeaking();
-      elBtnRead.classList.toggle('active', speaking);
-      elBtnRead.innerHTML = speaking
-        ? '⏹️ <span class="btn-label">停止</span>'
-        : '🗣️ <span class="btn-label">朗读</span>';
     }
 
     function updateToolButtons() {
@@ -1514,38 +1244,20 @@
       elBtnSound.innerHTML = sOn
         ? '🔊 <span class="btn-label">音效</span>'
         : '🔇 <span class="btn-label">静音</span>';
-      elShelfSound.textContent = sOn ? '🔊 音效：开' : '🔇 音效：关';
 
       elBtnEye.classList.toggle('active', state.eyeCare);
-      elShelfEye.classList.toggle('active', state.eyeCare);
-      elShelfEye.textContent = state.eyeCare ? '🌙 护眼夜灯：开' : '🌙 护眼夜灯：关';
       document.body.classList.toggle('eye-care', state.eyeCare);
     }
 
-    // 打开指定绘本
-    function openBook(bookIdx) {
-      state.bookIndex = bookIdx;
-      state.pageIndex = 0;
-      elViewShelf.classList.remove('active');
-      elViewReader.classList.add('active');
-      SoundFX.pageTurn();
-      renderPage(false);
-    }
-
-    // 返回书架
-    function backToShelf() {
-      ReaderSpeech.stop();
-      elViewReader.classList.remove('active');
-      elViewShelf.classList.add('active');
-      setTheme('theme-bookshelf');
-      SoundFX.chime();
+    // 回到绘本目录
+    function goToCatalog() {
+      window.location.href = 'index.html';
     }
 
     // 渲染当前页
     function renderPage(animateDir) {
       const book = BOOKS[state.bookIndex];
       const page = book.pages[state.pageIndex];
-      ReaderSpeech.stop();
 
       const applyContent = () => {
         setTheme(page.theme);
@@ -1566,10 +1278,10 @@
         if (page.isEnding) {
           elRitualActions.innerHTML = `
             <button class="ritual-btn primary" id="btn-replay" type="button">🔄 再读一遍</button>
-            <button class="ritual-btn secondary" id="btn-to-shelf" type="button">📚 返回书架</button>
+            <button class="ritual-btn secondary" id="btn-to-catalog" type="button">🏠 回到目录</button>
           `;
           document.getElementById('btn-replay').addEventListener('click', () => goToPage(0, 'prev'));
-          document.getElementById('btn-to-shelf').addEventListener('click', backToShelf);
+          document.getElementById('btn-to-catalog').addEventListener('click', goToCatalog);
         } else {
           elRitualActions.innerHTML = '';
         }
@@ -1615,19 +1327,9 @@
     }
 
     /* =========================================================================
-       5. 事件绑定：点击、触摸滑动、键盘方向键
+       4. 事件绑定：点击、触摸滑动、键盘方向键
        ========================================================================= */
-    document.querySelectorAll('[data-open-book]').forEach(card => {
-      card.addEventListener('click', () => openBook(Number(card.dataset.openBook)));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openBook(Number(card.dataset.openBook));
-        }
-      });
-    });
-
-    document.getElementById('btn-back').addEventListener('click', backToShelf);
+    document.getElementById('btn-back').addEventListener('click', goToCatalog);
     elBtnPrev.addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
     elBtnNext.addEventListener('click', () => goToPage(state.pageIndex + 1, 'next'));
     document.getElementById('tap-prev').addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
@@ -1637,20 +1339,10 @@
     const handleToggleSound = () => { SoundFX.toggle(); updateToolButtons(); };
     const handleToggleEye = () => { state.eyeCare = !state.eyeCare; SoundFX.chime(); updateToolButtons(); };
     elBtnSound.addEventListener('click', handleToggleSound);
-    elShelfSound.addEventListener('click', handleToggleSound);
     elBtnEye.addEventListener('click', handleToggleEye);
-    elShelfEye.addEventListener('click', handleToggleEye);
-
-    // 朗读按钮
-    elBtnRead.addEventListener('click', () => {
-      const page = BOOKS[state.bookIndex].pages[state.pageIndex];
-      const text = `${page.title}。${page.paragraphs.join(' ')}`;
-      ReaderSpeech.toggle(text);
-    });
 
     // 键盘左右翻页
     window.addEventListener('keydown', (e) => {
-      if (!elViewReader.classList.contains('active')) return;
       if (e.key === 'ArrowRight') goToPage(state.pageIndex + 1, 'next');
       if (e.key === 'ArrowLeft') goToPage(state.pageIndex - 1, 'prev');
     });
@@ -1673,11 +1365,9 @@
       }
     }, { passive: true });
 
-    // 初始化按钮状态
-    if (!('speechSynthesis' in window)) {
-      elBtnRead.style.display = 'none';
-    }
+    // 初始化按钮状态并渲染第 1 页
     updateToolButtons();
+    renderPage(false);
   </script>
 </body>
 </html>
