@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>《我的屁股会放屁》 · 亲子绘本</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%270.9em%27 font-size=%2790%27>💨</text></svg>" />
+  <style>
+    /* =========================================
+       1. 基础变量与护眼主题配色
+       ========================================= */
+    :root {
+      --font-main: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", "Noto Sans CJK SC", sans-serif;
+      --bg-gradient: linear-gradient(160deg, #1b2442 0%, #2b3560 55%, #3d4373 100%);
+      --card-bg: #fffaf0;
+      --card-border: rgba(255, 238, 205, 0.7);
+      --text-primary: #3b3028;
+      --text-secondary: #6e5d52;
+      --accent: #f3a655;
+      --accent-soft: #fde8c8;
+      --toolbar-bg: rgba(24, 30, 54, 0.65);
+      --toolbar-text: #fdf6e9;
+      --shadow-book: 0 20px 50px rgba(10, 14, 30, 0.45);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --transition-slow: 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* 不同场景的自适应氛围主题 */
+    body.theme-dusk {
+      --bg-gradient: linear-gradient(160deg, #212a4f 0%, #354170 55%, #5b537a 100%);
+      --card-bg: #fff9ee;
+      --accent: #e89c58;
+    }
+    body.theme-night {
+      --bg-gradient: linear-gradient(160deg, #131a33 0%, #1f2b52 55%, #2d3866 100%);
+      --card-bg: #fdf8ec;
+      --accent: #f2b866;
+    }
+    body.theme-magic {
+      --bg-gradient: linear-gradient(160deg, #1a183b 0%, #2d265c 55%, #463570 100%);
+      --card-bg: #fef9ef;
+      --accent: #f5c35c;
+    }
+    body.theme-morning {
+      --bg-gradient: linear-gradient(160deg, #f9d5a7 0%, #fce3b4 45%, #f5b994 100%);
+      --card-bg: #fffdf7;
+      --accent: #eb8c46;
+      --toolbar-bg: rgba(110, 70, 42, 0.55);
+    }
+    body.theme-goodnight {
+      --bg-gradient: linear-gradient(160deg, #0d1226 0%, #161f3d 60%, #1e284d 100%);
+      --card-bg: #f8f2e4;
+      --accent: #f0be67;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-main);
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      transition: background var(--transition-slow);
+      overflow-x: hidden;
+    }
+
+    /* 纸张质感微纹理背景层 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.06;
+      background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px);
+      background-size: 18px 18px;
+    }
+
+    /* 护眼夜灯模式遮罩 */
+    #night-filter {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: rgba(255, 166, 77, 0);
+      backdrop-filter: brightness(1);
+      transition: background 0.5s ease, backdrop-filter 0.5s ease;
+    }
+    body.eye-care #night-filter {
+      background: rgba(235, 138, 45, 0.22);
+      backdrop-filter: brightness(0.72) sepia(0.18);
+    }
+
+    /* =========================================
+       2. 主容器与视图切换
+       ========================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      min-height: 100dvh; /* 手机地址栏收起/展开时高度自适应 */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    }
+
+    .view {
+      width: 100%;
+      max-width: 1040px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.45s ease;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       3. 顶部工具栏 (Reader Toolbar)
+       ========================================= */
+    .toolbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 8px 12px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--toolbar-text);
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff9ee;
+      font-family: var(--font-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+    .tool-btn.active {
+      background: #f3a655;
+      border-color: #ffd59e;
+      color: #2c1c0f;
+    }
+
+    .page-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: #ffd37d;
+    }
+
+    /* =========================================
+       4. 绘本跨页 / 竖屏卡片布局
+       ========================================= */
+    .book-stage {
+      width: 100%;
+      position: relative;
+      perspective: 1400px;
+    }
+
+    .book-spread {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-book);
+      border: 3px solid var(--card-border);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      min-height: 500px;
+      position: relative;
+      transition: opacity 0.28s ease, transform 0.32s ease;
+    }
+
+    /* 翻页过渡动画 */
+    .book-spread.flip-next {
+      opacity: 0;
+      transform: translateX(-22px) scale(0.985);
+    }
+    .book-spread.flip-prev {
+      opacity: 0;
+      transform: translateX(22px) scale(0.985);
+    }
+
+    /* 书脊中缝阴影（横屏时显示） */
+    .book-spread::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 51.9%;
+      width: 26px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(80, 55, 30, 0) 0%, rgba(80, 55, 30, 0.1) 50%, rgba(80, 55, 30, 0) 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* 左侧插画区 */
+    .illus-pane {
+      position: relative;
+      background: #1b2442;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 320px;
+    }
+    .illus-pane svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .interact-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 26, 48, 0.65);
+      color: #fff6e0;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 240, 200, 0.25);
+      z-index: 4;
+      transition: opacity 0.4s ease;
+    }
+
+    /* 右侧文字区 */
+    .text-pane {
+      padding: 34px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(252, 224, 178, 0.28), transparent 55%),
+        var(--card-bg);
+    }
+
+    .page-meta {
+      font-size: 13px;
+      font-weight: 600;
+      color: #b97538;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      color: #35271e;
+      margin: 0 0 18px;
+      line-height: 1.3;
+    }
+
+    .page-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-paragraphs p {
+      margin: 0;
+      font-size: clamp(16px, 2.1vw, 18.5px);
+      line-height: 1.85;
+      color: #46382e;
+      text-align: justify;
+    }
+
+    .ritual-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ritual-btn {
+      appearance: none;
+      border: none;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .ritual-btn:active { transform: scale(0.96); }
+    .ritual-btn.primary {
+      background: linear-gradient(135deg, #f3a655, #e07b39);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(224, 123, 57, 0.35);
+    }
+    .ritual-btn.secondary {
+      background: #f1e5d3;
+      color: #5b4534;
+    }
+
+    /* 底部翻页控制栏 */
+    .nav-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 250, 240, 0.92);
+      color: #3b2d22;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(10, 14, 30, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: #fff;
+      transform: translateY(-2px);
+    }
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .swipe-tip {
+      color: rgba(255, 248, 232, 0.85);
+      font-size: 13px;
+      text-align: center;
+      text-shadow: 0 1px 6px rgba(20, 14, 8, 0.35); /* 浅色主题下保持可读 */
+    }
+
+    /* 左右边缘快捷点击翻页热区（仅在文字区边缘，不遮挡插画互动） */
+    .tap-zone-prev, .tap-zone-next {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .tap-zone-prev { left: 0; }
+    .tap-zone-next { right: 0; }
+
+    /* =========================================
+       5. 多设备响应式适配（PC / 平板 / 手机）
+       ========================================= */
+
+    /* 触屏基础体验：去除点按高亮、避免双击缩放误触 */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .tool-btn, .nav-btn, .ritual-btn, .dot, .tap-zone-prev, .tap-zone-next {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 平板竖屏（如小米 Pad ~800px 宽）：单列大图 + 接近成书的字号 */
+    @media (max-width: 859px) {
+      .app-shell {
+        padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+        justify-content: flex-start;
+      }
+      .book-spread {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .book-spread::after {
+        display: none;
+      }
+      .illus-pane {
+        aspect-ratio: 16 / 10;
+        min-height: 220px;
+      }
+      .text-pane {
+        padding: 26px 26px 28px;
+      }
+      .page-title {
+        margin-bottom: 14px;
+      }
+      .page-paragraphs {
+        gap: 12px;
+      }
+      .page-paragraphs p {
+        font-size: 17px;
+        line-height: 1.8;
+      }
+      .toolbar {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .tool-btn {
+        padding: 10px 14px;
+      }
+      .nav-btn {
+        padding: 12px 20px;
+        font-size: 15px;
+      }
+      .swipe-tip {
+        font-size: 13px;
+      }
+    }
+
+    /* 手机竖屏（如小米 15 ~400px 宽）：收紧留白，工具栏只留图标 */
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 8px 8px calc(14px + env(safe-area-inset-bottom));
+      }
+      .illus-pane {
+        aspect-ratio: 4 / 3;
+        min-height: 200px;
+      }
+      .text-pane {
+        padding: 20px 18px 22px;
+      }
+      .page-meta {
+        font-size: 12px;
+      }
+      .page-title {
+        font-size: 21px;
+        margin-bottom: 10px;
+      }
+      .page-paragraphs {
+        gap: 10px;
+      }
+      .page-paragraphs p {
+        font-size: 16px;
+        line-height: 1.75;
+      }
+      .toolbar {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .tool-btn span.btn-label {
+        display: none;
+      }
+      .nav-btn {
+        padding: 11px 16px;
+        font-size: 14px;
+      }
+      .swipe-tip {
+        font-size: 12px;
+      }
+    }
+
+    /* 手机横屏（高度受限）：恢复左右分栏，保证一屏读完不滚动 */
+    @media (max-height: 560px) and (orientation: landscape) {
+      .app-shell {
+        height: 100dvh;
+        min-height: 0;
+        padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+        justify-content: flex-start;
+      }
+      .view {
+        height: 100%;
+        min-height: 0;
+      }
+      .book-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+      }
+      .book-spread {
+        flex: 1;
+        grid-template-columns: 1.1fr 1fr;
+        min-height: 0;
+      }
+      .book-spread::after {
+        display: none;
+      }
+      .illus-pane {
+        min-height: 0;
+        height: 100%;
+      }
+      .text-pane {
+        overflow-y: auto;
+        padding: 12px 22px 14px;
+      }
+      .page-meta {
+        margin-bottom: 4px;
+      }
+      .page-title {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .page-paragraphs {
+        gap: 7px;
+      }
+      .page-paragraphs p {
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .ritual-actions {
+        margin-top: 12px;
+      }
+      .toolbar {
+        padding: 6px 10px;
+      }
+      .tool-btn span.btn-label {
+        display: none;
+      }
+      .nav-bar {
+        margin-top: 8px;
+      }
+      .nav-btn {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+      .swipe-tip {
+        font-size: 11px;
+      }
+    }
+
+    /* 大屏 PC（≥1400px）：放宽版面，正文更舒展 */
+    @media (min-width: 1400px) {
+      .view {
+        max-width: 1140px;
+      }
+      .text-pane {
+        padding: 38px 42px 30px;
+      }
+      .page-paragraphs p {
+        font-size: 19px;
+      }
+    }
+
+    /* =========================================
+       6. SVG 互动与微动效 CSS
+       ========================================= */
+    .svg-clickable {
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .svg-clickable:hover {
+      filter: brightness(1.06);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .anim-twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    .anim-twinkle-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 2.6s ease-in-out 0.9s infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .anim-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.14); opacity: 0.95; }
+    }
+    .anim-breathe {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: breathe 4.6s ease-in-out infinite;
+    }
+
+    /* 飘起来的 Zzz */
+    @keyframes zzzFloat {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+      30% { opacity: 0.95; }
+      100% { transform: translate(12px, -26px) scale(1.15); opacity: 0; }
+    }
+    .anim-zzz {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zzzFloat 3.4s ease-in-out infinite;
+    }
+
+    /* 屁云缓缓升起 */
+    @keyframes puffRise {
+      0%   { transform: translate(0, 0) scale(0.55); opacity: 0.95; }
+      70%  { opacity: 0.72; }
+      100% { transform: translate(-8px, -74px) scale(1.55); opacity: 0; }
+    }
+    .puff-cloud {
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .puff-cloud.go {
+      animation: puffRise 1.35s ease-out forwards;
+    }
+
+    /* 肚子里细菌小分队的扭动 */
+    @keyframes germWiggle {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-7deg) translateY(-3px); }
+      75% { transform: rotate(7deg) translateY(-3px); }
+    }
+    .germs-wiggle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: germWiggle 0.5s ease;
+    }
+
+    /* 憋屁的小抖动 */
+    @keyframes tinyShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-3px) rotate(-1.5deg); }
+      45% { transform: translateX(3px) rotate(1.5deg); }
+      70% { transform: translateX(-2px) rotate(-1deg); }
+    }
+    .shake-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: tinyShake 0.55s ease;
+    }
+
+    /* 星星闪光 */
+    @keyframes sparklePop {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0px #fff); }
+      50% { transform: scale(1.35); filter: drop-shadow(0 0 10px #fff6a8); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0px #fff); }
+    }
+    .sparkle-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sparklePop 0.6s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="theme-dusk">
+  <!-- 护眼夜灯滤镜层 -->
+  <div id="night-filter" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- =====================================
+         绘本阅读器 (Reader)
+         ===================================== -->
+    <section id="view-reader" class="view active" aria-label="绘本阅读器">
+      <!-- 顶部工具栏 -->
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-back" type="button" title="回到绘本目录">
+            🏠 <span class="btn-label">目录</span>
+          </button>
+          <div class="page-dots" id="page-dots" aria-label="页码指示"></div>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool-btn active" id="btn-sound" type="button" title="开关互动音效">
+            🔊 <span class="btn-label">音效</span>
+          </button>
+          <button class="tool-btn" id="btn-eyecare" type="button" title="护眼夜灯模式">
+            🌙 <span class="btn-label">夜灯</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 绘本主体区域 -->
+      <div class="book-stage" id="book-stage">
+        <div class="book-spread" id="book-spread">
+          <!-- 左侧/上方：互动 SVG 插画 -->
+          <div class="illus-pane" id="illus-pane">
+            <!-- 动态插入对应页的 SVG -->
+          </div>
+
+          <!-- 右侧/下方：故事文字 -->
+          <div class="text-pane" id="text-pane">
+            <div class="tap-zone-prev" id="tap-prev" title="上一页"></div>
+            <div class="tap-zone-next" id="tap-next" title="下一页"></div>
+
+            <div class="page-meta">
+              <span id="book-name-label"></span>
+              <span id="page-num-label"></span>
+            </div>
+            <h2 class="page-title" id="page-title"></h2>
+            <div class="page-paragraphs" id="page-paragraphs"></div>
+            <div class="ritual-actions" id="ritual-actions"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部翻页控制栏 -->
+      <div class="nav-bar">
+        <button class="nav-btn" id="btn-prev" type="button">⬅️ 上一页</button>
+        <span class="swipe-tip" id="swipe-tip">左右滑动或点击按钮翻页</span>
+        <button class="nav-btn" id="btn-next" type="button">下一页 ➡️</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 轻柔互动音效合成器 (Web Audio API - 零外部资源依赖)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      // 播放单个音符
+      function playNote(freq, startTime, duration = 0.55, volume = 0.12, type = 'sine') {
+        const c = ensureCtx();
+        if (!c || !enabled) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.chime();
+          return enabled;
+        },
+        // 翻页轻柔风铃声
+        pageTurn() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          playNote(523.25, now, 0.35, 0.08, 'sine');
+          playNote(659.25, now + 0.07, 0.45, 0.07, 'sine');
+        },
+        // 卡通屁声：低频锯齿 + 抖动的低通滤波
+        fart(volume = 1) {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const dur = 0.34 + Math.random() * 0.24;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          const filter = c.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(760, now);
+          filter.Q.setValueAtTime(9, now);
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(96 + Math.random() * 42, now);
+          const steps = 7;
+          for (let i = 1; i <= steps; i++) {
+            osc.frequency.linearRampToValueAtTime(40 + Math.random() * 74, now + (dur * i) / steps);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.11 * volume, now + 0.03);
+          gain.gain.linearRampToValueAtTime(0.085 * volume, now + dur * 0.7);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.05);
+        },
+        // 牛叫：哞——
+        moo() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          const filter = c.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(900, now);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(152, now);
+          osc.frequency.linearRampToValueAtTime(212, now + 0.18);
+          osc.frequency.linearRampToValueAtTime(118, now + 0.72);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.13, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.82);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.86);
+        },
+        // 气球充气：往上滑的轻音
+        inflate() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(430, now + 0.4);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.05, now + 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.45);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        },
+        // 小朋友的笑声（快速下行小音符）
+        giggle() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          [988, 880, 1046, 880].forEach((f, i) => playNote(f, now + i * 0.085, 0.11, 0.05, 'triangle'));
+        },
+        // 星星闪亮八音盒
+        twinkle() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const notes = [880, 1046.5, 1318.5, 1567.98];
+          const pick = notes[Math.floor(Math.random() * notes.length)];
+          playNote(pick, now, 0.5, 0.09, 'sine');
+          playNote(pick * 1.25, now + 0.09, 0.55, 0.07, 'sine');
+        },
+        // 温柔通用提示音
+        chime() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          playNote(659.25, c.currentTime, 0.45, 0.09, 'sine');
+        },
+        // 关灯前的晚安摇篮曲小片段
+        lullaby() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const melody = [
+            { f: 523.25, t: 0.0 },
+            { f: 659.25, t: 0.35 },
+            { f: 783.99, t: 0.7 },
+            { f: 659.25, t: 1.05 },
+            { f: 587.33, t: 1.45 },
+            { f: 523.25, t: 1.85 }
+          ];
+          melody.forEach(m => playNote(m.f, now + m.t, 0.75, 0.09, 'sine'));
+        }
+      };
+    })();
+
+    /* 让一团屁云重新飘一次 */
+    function playPuff(group) {
+      if (!group) return;
+      group.setAttribute('opacity', '1');
+      group.querySelectorAll('.puff-cloud').forEach(c => {
+        c.classList.remove('go');
+        void c.getBoundingClientRect();
+        c.classList.add('go');
+      });
+    }
+
+    /* =========================================================================
+       2. 绘本数据与定制互动 SVG 插画
+       ========================================================================= */
+    const BOOKS = [
+      {
+        id: 'book3',
+        title: '《我的屁股会放屁》',
+        pages: [
+          // Book 3 - Page 1
+          {
+            title: '第 1 页：噗——',
+            theme: 'theme-dusk',
+            bg: '#fbe8d0',
+            hint: '✨ 点一点小满的屁股，再听一次',
+            paragraphs: [
+              '晚饭后，小满窝在沙发上看他的恐龙大书，肚子忽然“咕噜”响了一声。',
+              '紧接着——“噗——”，一个又长又响的声音从屁股底下钻出来，像小号，又像一辆加足马力的摩托车。',
+              '妈妈抬起了头，爸爸抬起了头，连趴在脚边的狗狗都抬起了头。小满的脸一下子红了，可嘴角怎么压都压不住。'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p1-wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fbe8d0"/>
+                    <stop offset="100%" stop-color="#f3d3b0"/>
+                  </linearGradient>
+                  <linearGradient id="b3p1-night" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1c2749"/>
+                    <stop offset="100%" stop-color="#33406b"/>
+                  </linearGradient>
+                  <radialGradient id="b3p1-lamp" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe3a3" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#ffe3a3" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <rect width="460" height="360" fill="url(#b3p1-wall)"/>
+
+                <!-- 窗外的夜晚 -->
+                <rect x="28" y="44" width="96" height="84" rx="10" fill="url(#b3p1-night)"/>
+                <path d="M60 64 A15 15 0 1 0 76 86 A12 12 0 1 1 60 64 Z" fill="#ffe694"/>
+                <circle cx="100" cy="66" r="2.2" fill="#fff5c9" class="anim-twinkle"/>
+                <circle cx="52" cy="106" r="1.8" fill="#fff5c9" class="anim-twinkle-2"/>
+                <rect x="28" y="44" width="96" height="84" rx="10" fill="none" stroke="#c9a17a" stroke-width="6"/>
+                <line x1="76" y1="44" x2="76" y2="128" stroke="#c9a17a" stroke-width="5"/>
+
+                <!-- 恐龙挂画 -->
+                <rect x="196" y="46" width="90" height="66" rx="8" fill="#fffaf0" stroke="#d9b28a" stroke-width="5"/>
+                <path d="M212 100 Q214 78 232 78 Q246 78 250 90 L262 90 Q270 90 268 100 Z" fill="#7bbf9a"/>
+                <circle cx="266" cy="79" r="6" fill="#7bbf9a"/>
+                <path d="M216 88 L216 100 M228 88 L228 100" stroke="#5d9c7c" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="268" cy="77" r="1.4" fill="#2f4a3f"/>
+
+                <!-- 地板与地毯 -->
+                <rect x="0" y="282" width="460" height="78" fill="#dfb98f"/>
+                <line x1="0" y1="282" x2="460" y2="282" stroke="#c9a17a" stroke-width="4"/>
+                <ellipse cx="228" cy="328" rx="198" ry="26" fill="#eacca7"/>
+
+                <!-- 吊灯光晕 -->
+                <circle cx="392" cy="150" r="76" fill="url(#b3p1-lamp)"/>
+                <line x1="392" y1="0" x2="392" y2="112" stroke="#b98f6c" stroke-width="4"/>
+                <path d="M372 112 L412 112 L402 146 L382 146 Z" fill="#f3a655"/>
+
+                <!-- 探出头的爸爸 -->
+                <g>
+                  <path d="M316 176 Q316 152 330 152 Q344 152 344 176 Z" fill="#7fa8c9"/>
+                  <circle cx="330" cy="126" r="25" fill="#ffd9bd"/>
+                  <path d="M305 124 A25 25 0 0 1 355 124 Q343 112 330 112 Q317 112 305 124 Z" fill="#3b2920"/>
+                  <circle cx="321" cy="128" r="2.6" fill="#3b2920"/>
+                  <circle cx="339" cy="128" r="2.6" fill="#3b2920"/>
+                  <path d="M324 139 Q330 143 336 139" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 沙发 -->
+                <rect x="122" y="198" width="258" height="88" rx="22" fill="#6f9ec0"/>
+                <rect x="122" y="160" width="258" height="62" rx="20" fill="#7fabcb"/>
+                <rect x="142" y="176" width="102" height="40" rx="12" fill="#8fbad6"/>
+                <rect x="258" y="176" width="102" height="40" rx="12" fill="#8fbad6"/>
+                <rect x="108" y="212" width="24" height="72" rx="12" fill="#5f8fb0"/>
+                <rect x="370" y="212" width="24" height="72" rx="12" fill="#5f8fb0"/>
+                <rect x="140" y="284" width="12" height="18" rx="4" fill="#8a6746"/>
+                <rect x="350" y="284" width="12" height="18" rx="4" fill="#8a6746"/>
+
+                <!-- 小满 -->
+                <g>
+                  <path d="M166 240 Q166 198 196 198 Q226 198 226 240 Z" fill="#f2b24a"/>
+                  <circle cx="196" cy="174" r="28" fill="#ffd9bd"/>
+                  <path d="M168 172 A28 28 0 0 1 224 172 Q212 156 196 156 Q180 156 168 172 Z" fill="#3b2920"/>
+                  <circle cx="187" cy="176" r="2.8" fill="#3b2920"/>
+                  <circle cx="205" cy="176" r="2.8" fill="#3b2920"/>
+                  <path d="M190 187 Q196 192 202 187" stroke="#3b2920" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  <circle cx="180" cy="186" r="4.5" fill="#f7a8a8" opacity="0.55"/>
+                  <circle cx="212" cy="186" r="4.5" fill="#f7a8a8" opacity="0.55"/>
+                  <!-- 恐龙大书（红色封面 + 内页） -->
+                  <path d="M162 210 Q180 203 196 212 L196 246 Q180 237 162 244 Z" fill="#e2714f"/>
+                  <path d="M230 210 Q212 203 196 212 L196 246 Q212 237 230 244 Z" fill="#e2714f"/>
+                  <path d="M167 214 Q181 208 196 216 L196 241 Q181 233 167 239 Z" fill="#fff8ea"/>
+                  <path d="M225 214 Q211 208 196 216 L196 241 Q211 233 225 239 Z" fill="#fff8ea"/>
+                  <path d="M196 216 L196 241" stroke="#d9a06f" stroke-width="1.8"/>
+                  <path d="M175 220 Q183 218 190 222" stroke="#9cc7a5" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M175 228 Q183 226 190 230" stroke="#9cc7a5" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M202 222 Q209 218 217 220" stroke="#e8b06f" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M202 230 Q209 226 217 228" stroke="#e8b06f" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+
+                <!-- 可点击的屁股 -->
+                <g id="b3p1-butt" class="svg-clickable">
+                  <circle cx="208" cy="236" r="24" fill="#ffd166" opacity="0.32" class="anim-breathe"/>
+                  <path d="M234 230 l2.4 5.4 5.4 2.4 -5.4 2.4 -2.4 5.4 -2.4 -5.4 -5.4 -2.4 5.4 -2.4 Z" fill="#ffc44d"/>
+                </g>
+
+                <!-- 屁云 -->
+                <g id="b3p1-puff" opacity="0">
+                  <circle class="puff-cloud" cx="228" cy="248" r="9" fill="#fdf3e2"/>
+                  <circle class="puff-cloud" cx="243" cy="255" r="6.5" fill="#fffaf0" style="animation-delay:.09s"/>
+                  <circle class="puff-cloud" cx="214" cy="257" r="5.5" fill="#fffaf0" style="animation-delay:.18s"/>
+                </g>
+
+                <!-- 抬头的小狗 -->
+                <g transform="translate(76,268)">
+                  <ellipse cx="0" cy="0" rx="28" ry="18" fill="#cf9a63"/>
+                  <path d="M-26 -2 Q-42 -12 -36 -26" stroke="#cf9a63" stroke-width="6" fill="none" stroke-linecap="round"/>
+                  <circle cx="26" cy="-16" r="15" fill="#dcaa76"/>
+                  <path d="M16 -28 L13 -12 L25 -19 Z" fill="#b9834f"/>
+                  <circle cx="31" cy="-18" r="2" fill="#3b2920"/>
+                  <ellipse cx="34" cy="-10" rx="3" ry="2.4" fill="#4a3022"/>
+                  <rect x="-18" y="14" width="7" height="18" rx="3" fill="#c08a55"/>
+                  <rect x="8" y="14" width="7" height="18" rx="3" fill="#c08a55"/>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const butt = container.querySelector('#b3p1-butt');
+              const puff = container.querySelector('#b3p1-puff');
+              butt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.fart();
+                playPuff(puff);
+                butt.classList.remove('sparkle-active');
+                void butt.getBoundingClientRect();
+                butt.classList.add('sparkle-active');
+              });
+            }
+          },
+
+          // Book 3 - Page 2
+          {
+            title: '第 2 页：肚子里的小气球',
+            theme: 'theme-magic',
+            bg: '#e6f6ef',
+            hint: '✨ 点一点小肚子，气球会越鼓越大；再点小门放气',
+            paragraphs: [
+              '小满捂着屁股，小声问：“爸爸，屁到底是从哪儿来的呀？”',
+              '爸爸说：“你的肚子里住着一支细菌小分队。你吃下去的饭，它们一边帮忙消化，一边吹气。气越攒越多，就变成了一个鼓鼓的小气球。”',
+              '“气球装不下了怎么办？” “那就得开一扇小门，‘噗’地放出去呀。”',
+              '小满又问：“那为什么有的屁很响，有的屁特别臭？”爸爸笑了：“跑得快的屁会响，走得慢的屁呢……味道就比较浓。”'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p2-bg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e6f6ef"/>
+                    <stop offset="100%" stop-color="#cfe7dd"/>
+                  </linearGradient>
+                  <radialGradient id="b3p2-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe9a6" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="#ffe9a6" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <rect width="460" height="360" fill="url(#b3p2-bg)"/>
+                <ellipse cx="230" cy="324" rx="118" ry="10" fill="#b7d8ca" opacity="0.65"/>
+
+                <!-- 小标题 -->
+                <rect x="152" y="20" width="156" height="30" rx="15" fill="#ffffff" opacity="0.75"/>
+                <text x="230" y="40" text-anchor="middle" font-size="14" font-weight="bold" fill="#4d7568">肚子里的小剧场</text>
+
+                <!-- 飘浮的小气泡 -->
+                <g opacity="0.7">
+                  <circle cx="126" cy="126" r="6" fill="#ffffff" class="anim-float"/>
+                  <circle cx="104" cy="176" r="4" fill="#ffffff" class="anim-float"/>
+                  <circle cx="338" cy="120" r="5" fill="#ffffff" class="anim-float"/>
+                  <circle cx="354" cy="182" r="3.6" fill="#ffffff" class="anim-float"/>
+                </g>
+
+                <g transform="translate(230,338) scale(1.12) translate(-230,-360)">
+                <!-- 腿 -->
+                <rect x="188" y="292" width="26" height="46" rx="12" fill="#5b7fae"/>
+                <rect x="246" y="292" width="26" height="46" rx="12" fill="#5b7fae"/>
+
+                <!-- 身体 -->
+                <path d="M174 302 Q174 206 230 206 Q286 206 286 302 Z" fill="#f6c15b"/>
+
+                <!-- 手臂 -->
+                <path d="M178 230 Q160 260 172 286" stroke="#ffd9bd" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <path d="M282 230 Q300 260 288 286" stroke="#ffd9bd" stroke-width="14" fill="none" stroke-linecap="round"/>
+
+                <!-- 肚子透视圈 -->
+                <circle cx="230" cy="262" r="60" fill="url(#b3p2-glow)"/>
+                <circle cx="230" cy="262" r="56" fill="#fffaf0" opacity="0.92"/>
+                <circle cx="230" cy="262" r="56" fill="none" stroke="#e8b96f" stroke-width="3" stroke-dasharray="7 7"/>
+
+                <!-- 气球 -->
+                <ellipse id="b3p2-balloon" cx="230" cy="268" rx="30" ry="26" fill="#8fd0b6" style="transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.34,1.5,.64,1)"/>
+                <ellipse cx="219" cy="258" rx="8" ry="5" fill="#ffffff" opacity="0.55"/>
+
+                <!-- 细菌小分队 -->
+                <g id="b3p2-germs">
+                  <g class="anim-float">
+                    <circle cx="196" cy="232" r="10" fill="#7fc7a8"/>
+                    <circle cx="192" cy="230" r="1.8" fill="#2f4a3f"/>
+                    <circle cx="200" cy="230" r="1.8" fill="#2f4a3f"/>
+                    <path d="M194 236 Q197 238 200 236" stroke="#2f4a3f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                    <path d="M196 222 L196 216" stroke="#7fc7a8" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="196" cy="214" r="2.4" fill="#ffe07d"/>
+                  </g>
+                  <g class="anim-float">
+                    <circle cx="266" cy="250" r="10" fill="#9bd6b9"/>
+                    <circle cx="262" cy="248" r="1.8" fill="#2f4a3f"/>
+                    <circle cx="270" cy="248" r="1.8" fill="#2f4a3f"/>
+                    <path d="M264 254 Q267 256 270 254" stroke="#2f4a3f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                    <path d="M266 240 L266 234" stroke="#9bd6b9" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="266" cy="232" r="2.4" fill="#ffe07d"/>
+                  </g>
+                  <g class="anim-float">
+                    <circle cx="198" cy="292" r="10" fill="#7fc7a8"/>
+                    <circle cx="194" cy="290" r="1.8" fill="#2f4a3f"/>
+                    <circle cx="202" cy="290" r="1.8" fill="#2f4a3f"/>
+                    <path d="M196 296 Q199 298 202 296" stroke="#2f4a3f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                  </g>
+                  <g fill="#ffffff" opacity="0.85">
+                    <circle cx="212" cy="246" r="3"/>
+                    <circle cx="250" cy="266" r="2.4"/>
+                    <circle cx="218" cy="286" r="2.6"/>
+                  </g>
+                </g>
+
+                <!-- 肚子可点区域 -->
+                <circle id="b3p2-belly" cx="230" cy="262" r="56" fill="transparent" class="svg-clickable"/>
+
+                <!-- 排气小门 -->
+                <g id="b3p2-valve" class="svg-clickable">
+                  <circle cx="230" cy="314" r="14" fill="#e0a75e"/>
+                  <circle cx="230" cy="314" r="8" fill="#c98a4b"/>
+                  <path d="M226 314 L234 314" stroke="#fff6e0" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+
+                <!-- 头 -->
+                <circle cx="230" cy="172" r="36" fill="#ffd9bd"/>
+                <path d="M194 170 A36 36 0 0 1 266 170 Q248 152 230 152 Q212 152 194 170 Z" fill="#3b2920"/>
+                <circle cx="217" cy="176" r="3.2" fill="#3b2920"/>
+                <circle cx="243" cy="176" r="3.2" fill="#3b2920"/>
+                <path d="M221 191 Q230 198 239 191" stroke="#3b2920" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <circle cx="207" cy="189" r="5" fill="#f7a8a8" opacity="0.5"/>
+                <circle cx="253" cy="189" r="5" fill="#f7a8a8" opacity="0.5"/>
+                </g>
+
+                <!-- 放出来的屁云 -->
+                <g id="b3p2-puff" opacity="0">
+                  <circle class="puff-cloud" cx="330" cy="294" r="12" fill="#b7dcc8"/>
+                  <circle class="puff-cloud" cx="348" cy="302" r="8" fill="#cde8d8" style="animation-delay:.08s"/>
+                  <circle class="puff-cloud" cx="314" cy="302" r="8" fill="#cde8d8" style="animation-delay:.16s"/>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const belly = container.querySelector('#b3p2-belly');
+              const balloon = container.querySelector('#b3p2-balloon');
+              const valve = container.querySelector('#b3p2-valve');
+              const txt = container.querySelector('.interact-hint');
+              const puff = container.querySelector('#b3p2-puff');
+              const germs = container.querySelector('#b3p2-germs');
+              const scales = [1, 1.16, 1.32, 1.46];
+              let level = 0;
+
+              belly.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (level >= 3) {
+                  SoundFX.chime();
+                  txt.textContent = '气球要爆炸啦，快开小门！';
+                  return;
+                }
+                level++;
+                balloon.style.transform = 'scale(' + scales[level] + ')';
+                SoundFX.inflate();
+                germs.classList.remove('germs-wiggle');
+                void germs.getBoundingClientRect();
+                germs.classList.add('germs-wiggle');
+                txt.textContent = level === 1 ? '咕噜咕噜，气多了一点'
+                  : level === 2 ? '又鼓了一点，肚子胀胀的'
+                  : '气球快装不下啦，快开小门！';
+              });
+
+              valve.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (level === 0) {
+                  SoundFX.chime();
+                  txt.textContent = '气球还是扁扁的，先点肚子吹气吧';
+                  return;
+                }
+                level = 0;
+                balloon.style.transform = 'scale(0.94)';
+                SoundFX.fart();
+                playPuff(puff);
+                txt.textContent = '噗——舒服多啦！';
+              });
+            }
+          },
+
+          // Book 3 - Page 3
+          {
+            title: '第 3 页：谁是放屁冠军',
+            theme: 'theme-morning',
+            bg: '#a9dcf4',
+            hint: '✨ 点一点奶牛听它打招呼，再点一点臭鼬看看',
+            paragraphs: [
+              '第二天，小满把这件事讲给好朋友豆豆听，两个人笑成一团，差点从椅子上滑下去。',
+              '“冠军一定是牛！”小满说，“它吃那么多草，肚子那么大。”爸爸点点头：“牛确实很会放屁。它肚子里有好多细菌帮它消化青草，气多得像一台小风箱。”',
+              '“那臭鼬呢？它臭得能把人熏跑！”爸爸摇摇头：“臭鼬不算。它那是从屁股旁边喷‘香水’，专门用来赶走坏家伙的，不是屁。”',
+              '小满和豆豆对看一眼，一起喊：“那冠军还是牛——哞——噗！”'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p3-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a9dcf4"/>
+                    <stop offset="100%" stop-color="#e7f7e2"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="360" fill="url(#b3p3-sky)"/>
+
+                <circle cx="398" cy="54" r="28" fill="#ffd45e"/>
+                <ellipse cx="82" cy="64" rx="36" ry="18" fill="#ffffff" opacity="0.9"/>
+                <ellipse cx="112" cy="58" rx="26" ry="14" fill="#ffffff" opacity="0.9"/>
+
+                <!-- 小飞鸟 -->
+                <g stroke="#7fa9b8" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.75">
+                  <path d="M196 66 q7 -8 14 0"/>
+                  <path d="M210 66 q7 -8 14 0"/>
+                  <path d="M246 44 q5 -6 10 0"/>
+                  <path d="M256 44 q5 -6 10 0"/>
+                </g>
+
+                <!-- 远山与草地 -->
+                <path d="M0 196 Q96 152 190 192 Q292 152 460 190 L460 270 L0 270 Z" fill="#a9dba2"/>
+                <path d="M0 236 Q230 214 460 240 L460 360 L0 360 Z" fill="#8ccf87"/>
+                <path d="M0 300 Q230 286 460 304 L460 360 L0 360 Z" fill="#7cc47a"/>
+
+                <!-- 小花 -->
+                <g>
+                  <circle cx="40" cy="292" r="5" fill="#fff6c9"/>
+                  <circle cx="40" cy="292" r="2" fill="#f2a65a"/>
+                  <path d="M40 297 L40 312" stroke="#5da35c" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="66" cy="308" r="4" fill="#ffd6e0"/>
+                  <circle cx="66" cy="308" r="1.8" fill="#f2a65a"/>
+                  <path d="M66 312 L66 324" stroke="#5da35c" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+
+                <!-- 奶牛的屁 -->
+                <g id="b3p3-cow-puff" opacity="0">
+                  <circle class="puff-cloud" cx="52" cy="240" r="10" fill="#e5dcc0"/>
+                  <circle class="puff-cloud" cx="38" cy="246" r="7" fill="#efe7cf" style="animation-delay:.08s"/>
+                  <circle class="puff-cloud" cx="64" cy="246" r="7" fill="#efe7cf" style="animation-delay:.16s"/>
+                </g>
+
+                <!-- 奶牛 -->
+                <g id="b3p3-cow" class="svg-clickable" transform="translate(120,214)">
+                  <rect x="-56" y="-26" width="112" height="54" rx="27" fill="#fffaf0"/>
+                  <path d="M-34 -24 Q-20 -4 -34 14 L-18 20 Q-2 0 -16 -26 Z" fill="#3b3b47"/>
+                  <path d="M22 26 Q32 8 48 16 L48 26 Z" fill="#3b3b47"/>
+                  <rect x="-44" y="24" width="12" height="28" rx="5" fill="#e9ddcb"/>
+                  <rect x="-18" y="24" width="12" height="28" rx="5" fill="#e9ddcb"/>
+                  <rect x="12" y="24" width="12" height="28" rx="5" fill="#e9ddcb"/>
+                  <rect x="38" y="24" width="12" height="28" rx="5" fill="#e9ddcb"/>
+                  <circle cx="58" cy="-18" r="24" fill="#fffaf0"/>
+                  <ellipse cx="68" cy="-8" rx="15" ry="11" fill="#f7cfc4"/>
+                  <circle cx="62" cy="-11" r="2.6" fill="#8a6552"/>
+                  <circle cx="74" cy="-11" r="2.6" fill="#8a6552"/>
+                  <circle cx="52" cy="-26" r="3" fill="#3b2920"/>
+                  <circle cx="70" cy="-26" r="3" fill="#3b2920"/>
+                  <path d="M46 -36 Q42 -50 52 -48" stroke="#e9ddcb" stroke-width="6" fill="none" stroke-linecap="round"/>
+                  <path d="M-56 -16 Q-70 -22 -64 -38" stroke="#fffaf0" stroke-width="6" fill="none" stroke-linecap="round"/>
+                  <ellipse id="b3p3-mouth" cx="68" cy="-3" rx="7" ry="4" fill="#e08b8b" opacity="0"/>
+                </g>
+
+                <!-- 臭鼬 -->
+                <g id="b3p3-skunk" class="svg-clickable" transform="translate(368,264)">
+                  <path d="M-14 -8 Q-46 -30 -34 -56 Q-16 -78 4 -58 Q-12 -50 -13 -30 Q-14 -16 -14 -8 Z" fill="#f4f0e6"/>
+                  <path d="M-16 -14 Q-38 -34 -31 -54" stroke="#3a3550" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9"/>
+                  <ellipse cx="0" cy="0" rx="30" ry="20" fill="#3a3550"/>
+                  <circle cx="24" cy="-10" r="16" fill="#3a3550"/>
+                  <path d="M13 -20 Q24 -32 35 -20 Z" fill="#f4f0e6"/>
+                  <circle cx="30" cy="-12" r="2.4" fill="#ffffff"/>
+                  <circle cx="36" cy="-4" r="3" fill="#f4f0e6"/>
+                  <path d="M-22 12 L-22 26 M-4 12 L-4 26" stroke="#3a3550" stroke-width="7" stroke-linecap="round"/>
+                </g>
+
+                <!-- 臭鼬的"香水" -->
+                <g id="b3p3-stink" opacity="0">
+                  <circle class="puff-cloud" cx="330" cy="238" r="13" fill="#b48ad8" opacity="0.75"/>
+                  <circle class="puff-cloud" cx="312" cy="244" r="9" fill="#c9a7e6" opacity="0.75" style="animation-delay:.1s"/>
+                  <circle class="puff-cloud" cx="344" cy="246" r="8" fill="#c9a7e6" opacity="0.7" style="animation-delay:.18s"/>
+                </g>
+
+                <!-- 小满和豆豆 -->
+                <ellipse cx="214" cy="318" rx="32" ry="8" fill="#5da35c" opacity="0.22"/>
+                <ellipse cx="276" cy="322" rx="29" ry="7" fill="#5da35c" opacity="0.22"/>
+                <g transform="translate(214,292) scale(1.2)">
+                  <path d="M-22 20 Q-22 -8 0 -8 Q22 -8 22 20 Z" fill="#f2b24a"/>
+                  <circle cx="0" cy="-20" r="19" fill="#ffd9bd"/>
+                  <path d="M-19 -22 Q0 -44 19 -22 Q10 -30 0 -30 Q-10 -30 -19 -22 Z" fill="#3b2920"/>
+                  <circle cx="-6.5" cy="-19" r="2.2" fill="#3b2920"/>
+                  <circle cx="6.5" cy="-19" r="2.2" fill="#3b2920"/>
+                  <path d="M-5 -12 Q0 -7 5 -12" stroke="#3b2920" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+                  <circle cx="-13" cy="-11" r="3.4" fill="#f7a8a8" opacity="0.6"/>
+                  <circle cx="13" cy="-11" r="3.4" fill="#f7a8a8" opacity="0.6"/>
+                </g>
+                <g transform="translate(276,296) scale(1.12)">
+                  <path d="M-20 18 Q-20 -8 0 -8 Q20 -8 20 18 Z" fill="#e2795c"/>
+                  <circle cx="0" cy="-18" r="17" fill="#ffd9bd"/>
+                  <path d="M-17 -20 Q0 -40 17 -20 Q9 -28 0 -28 Q-9 -28 -17 -20 Z" fill="#5a3a2a"/>
+                  <circle cx="-6" cy="-17" r="2" fill="#3b2920"/>
+                  <circle cx="6" cy="-17" r="2" fill="#3b2920"/>
+                  <path d="M-4 -11 Q0 -7 4 -11" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 对话气泡 -->
+                <g id="b3p3-bubble" opacity="0" style="transition:opacity .25s ease">
+                  <path d="M186 96 Q186 76 210 76 L292 76 Q316 76 316 96 L316 132 Q316 152 292 152 L214 152 L196 168 L198 152 L210 152 Q186 152 186 132 Z" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <text x="251" y="120" text-anchor="middle" font-size="17" font-weight="bold" fill="#8a5a33">哞——噗！</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const cow = container.querySelector('#b3p3-cow');
+              const cowPuff = container.querySelector('#b3p3-cow-puff');
+              const mouth = container.querySelector('#b3p3-mouth');
+              const bubble = container.querySelector('#b3p3-bubble');
+              const skunk = container.querySelector('#b3p3-skunk');
+              const stink = container.querySelector('#b3p3-stink');
+
+              cow.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.moo();
+                setTimeout(() => SoundFX.fart(0.8), 620);
+                mouth.setAttribute('opacity', '1');
+                setTimeout(() => mouth.setAttribute('opacity', '0'), 520);
+                bubble.setAttribute('opacity', '1');
+                playPuff(cowPuff);
+              });
+
+              skunk.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.chime();
+                playPuff(stink);
+                bubble.querySelector('text').textContent = '这不算屁！';
+                bubble.setAttribute('opacity', '1');
+                setTimeout(() => {
+                  bubble.querySelector('text').textContent = '哞——噗！';
+                }, 2200);
+              });
+            }
+          },
+
+          // Book 3 - Page 4
+          {
+            title: '第 4 页：憋住，憋住……',
+            theme: 'theme-morning',
+            bg: '#fdf1dc',
+            hint: '✨ 点一点憋红了脸的小满，看看发生了什么',
+            paragraphs: [
+              '幼儿园里，老师正讲到最精彩的地方，小满肚子里的小气球又鼓了起来。',
+              '他不想让全班听见，就把屁股紧紧贴在坐垫上，憋得脸都红了，脚趾头都蜷了起来。',
+              '可是——“噗——”。教室安静了一秒钟，然后所有小朋友一起笑翻了，连老师都忍不住笑出了声。',
+              '放学路上，小满问：“爸爸，憋住的屁去哪儿了？”爸爸说：“它不会消失，会在肚子里转个圈，最后跟着呼吸，从鼻子里悄悄溜走。”'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p4-wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fdf1dc"/>
+                    <stop offset="100%" stop-color="#f6e0bf"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="360" fill="url(#b3p4-wall)"/>
+
+                <!-- 黑板 -->
+                <rect x="118" y="32" width="224" height="106" rx="10" fill="#3f6b5c" stroke="#c48d5c" stroke-width="8"/>
+                <circle cx="164" cy="68" r="13" fill="#ffe07d"/>
+                <rect x="226" y="74" width="52" height="40" fill="#f0d8b4"/>
+                <path d="M218 74 L252 48 L286 74 Z" fill="#e2795c"/>
+                <rect x="244" y="92" width="16" height="22" fill="#c98a4b"/>
+                <path d="M306 60 Q318 52 330 60" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.55"/>
+                <path d="M306 78 Q322 70 338 78" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.45"/>
+
+                <!-- 墙上时钟 -->
+                <g transform="translate(374,72)">
+                  <circle r="20" fill="#fffaf0" stroke="#c48d5c" stroke-width="4"/>
+                  <path d="M0 0 L0 -11" stroke="#6b5b4a" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M0 0 L8 4" stroke="#6b5b4a" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle r="2" fill="#c48d5c"/>
+                </g>
+
+                <!-- 盆栽 -->
+                <g transform="translate(44,262)">
+                  <path d="M0 0 Q-3 -18 -13 -27" stroke="#5da35c" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M0 0 Q5 -20 15 -25" stroke="#5da35c" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="-15" cy="-29" rx="9" ry="6" fill="#7cc47a" transform="rotate(-25 -15 -29)"/>
+                  <ellipse cx="17" cy="-27" rx="9" ry="6" fill="#8ccf87" transform="rotate(20 17 -27)"/>
+                  <ellipse cx="1" cy="-34" rx="7" ry="10" fill="#99d894"/>
+                  <path d="M-14 0 L14 0 L10 26 L-10 26 Z" fill="#d97a54"/>
+                  <path d="M-16 -2 L16 -2" stroke="#c46a45" stroke-width="5" stroke-linecap="round"/>
+                </g>
+
+                <!-- 地板与坐垫 -->
+                <rect x="0" y="262" width="460" height="98" fill="#e8c9a5"/>
+                <line x1="0" y1="262" x2="460" y2="262" stroke="#d3b088" stroke-width="3"/>
+                <rect x="74" y="304" width="316" height="36" rx="18" fill="#e3c8a4"/>
+
+                <!-- 老师 -->
+                <g transform="translate(412,190)">
+                  <path d="M-26 70 Q-30 0 0 0 Q30 0 26 70 Z" fill="#7fa8c9"/>
+                  <circle cx="0" cy="-24" r="24" fill="#ffd9bd"/>
+                  <path d="M-24 -26 Q0 -58 24 -26 Q14 -38 0 -38 Q-14 -38 -24 -26 Z" fill="#4a3a34"/>
+                  <circle cx="-8" cy="-22" r="2.6" fill="#3b2920"/>
+                  <circle cx="8" cy="-22" r="2.6" fill="#3b2920"/>
+                  <path d="M-5 -12 Q0 -8 5 -12" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <path d="M-30 22 L-2 30 L-2 56 L-30 48 Z" fill="#e2714f"/>
+                  <path d="M-16 30 L-16 56" stroke="#c9563a" stroke-width="1.5"/>
+                </g>
+
+                <!-- 小朋友 1 -->
+                <g transform="translate(112,304)">
+                  <path d="M-24 20 Q-24 -8 0 -8 Q24 -8 24 20 Z" fill="#e2795c"/>
+                  <circle cx="0" cy="-20" r="19" fill="#ffd9bd"/>
+                  <path d="M-19 -22 Q0 -44 19 -22 Q10 -30 0 -30 Q-10 -30 -19 -22 Z" fill="#3b2920"/>
+                  <circle cx="-6.5" cy="-19" r="2.2" fill="#3b2920"/>
+                  <circle cx="6.5" cy="-19" r="2.2" fill="#3b2920"/>
+                  <path d="M-4 -12 Q0 -9 4 -12" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 小朋友 2 -->
+                <g transform="translate(172,306)">
+                  <path d="M-23 20 Q-23 -8 0 -8 Q23 -8 23 20 Z" fill="#7bbf9a"/>
+                  <circle cx="0" cy="-19" r="18" fill="#ffd9bd"/>
+                  <path d="M-18 -21 Q0 -42 18 -21 Q9 -29 0 -29 Q-9 -29 -18 -21 Z" fill="#5a3a2a"/>
+                  <circle cx="-6" cy="-18" r="2.2" fill="#3b2920"/>
+                  <circle cx="6" cy="-18" r="2.2" fill="#3b2920"/>
+                  <path d="M-4 -11 Q0 -8 4 -11" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 小满（憋屁中） -->
+                <g transform="translate(232,306)">
+                  <g id="b3p4-man">
+                    <path d="M-24 20 Q-24 -8 0 -8 Q24 -8 24 20 Z" fill="#f2b24a"/>
+                    <circle cx="0" cy="-20" r="19" fill="#ffd9bd"/>
+                    <path d="M-19 -22 Q0 -44 19 -22 Q10 -30 0 -30 Q-10 -30 -19 -22 Z" fill="#3b2920"/>
+                    <!-- 紧闭的眼睛 -->
+                    <path d="M-11 -23 L-5 -19 L-11 -15" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M11 -23 L5 -19 L11 -15" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- 鼓起的腮帮 -->
+                    <circle cx="-15" cy="-9" r="5.6" fill="#f28b8b" opacity="0.72"/>
+                    <circle cx="15" cy="-9" r="5.6" fill="#f28b8b" opacity="0.72"/>
+                    <!-- 抿紧的小嘴 -->
+                    <ellipse cx="0" cy="-9" rx="3" ry="2.4" fill="#d97a7a"/>
+                    <!-- 汗珠 -->
+                    <path d="M18 -34 Q23 -28 20 -24 Q16 -22 15 -27 Q14 -31 18 -34 Z" fill="#9ad3f0"/>
+                    <!-- 捂着肚子的手 -->
+                    <circle cx="-13" cy="4" r="6" fill="#ffd9bd"/>
+                    <circle cx="13" cy="4" r="6" fill="#ffd9bd"/>
+                    <!-- 憋住的抖动线 -->
+                    <path d="M-25 -18 L-30 -14 M25 -18 L30 -14" stroke="#c9a17a" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+                  </g>
+                </g>
+
+                <!-- 小朋友 4 -->
+                <g transform="translate(292,306)">
+                  <path d="M-23 20 Q-23 -8 0 -8 Q23 -8 23 20 Z" fill="#f2c15f"/>
+                  <circle cx="0" cy="-19" r="18" fill="#ffd9bd"/>
+                  <path d="M-18 -21 Q0 -42 18 -21 Q9 -29 0 -29 Q-9 -29 -18 -21 Z" fill="#3b2920"/>
+                  <circle cx="-6" cy="-18" r="2.2" fill="#3b2920"/>
+                  <circle cx="6" cy="-18" r="2.2" fill="#3b2920"/>
+                  <path d="M-4 -11 Q0 -8 4 -11" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 小朋友 5 -->
+                <g transform="translate(352,304)">
+                  <path d="M-23 20 Q-23 -8 0 -8 Q23 -8 23 20 Z" fill="#b48ad8"/>
+                  <circle cx="0" cy="-19" r="18" fill="#ffd9bd"/>
+                  <path d="M-18 -21 Q0 -42 18 -21 Q9 -29 0 -29 Q-9 -29 -18 -21 Z" fill="#4a3a34"/>
+                  <circle cx="-6" cy="-18" r="2.2" fill="#3b2920"/>
+                  <circle cx="6" cy="-18" r="2.2" fill="#3b2920"/>
+                  <path d="M-4 -11 Q0 -8 4 -11" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 屁云 -->
+                <g id="b3p4-puff" opacity="0">
+                  <circle class="puff-cloud" cx="252" cy="330" r="10" fill="#fdf6e6"/>
+                  <circle class="puff-cloud" cx="238" cy="336" r="7" fill="#fffaf0" style="animation-delay:.08s"/>
+                  <circle class="puff-cloud" cx="266" cy="336" r="7" fill="#fffaf0" style="animation-delay:.16s"/>
+                </g>
+
+                <!-- 全班大笑 -->
+                <g id="b3p4-laugh" opacity="0" style="transition:opacity .3s ease">
+                  <path d="M212 234 L228 258 L248 234 Z" fill="#fffaf0" opacity="0.95"/>
+                  <rect x="130" y="192" width="196" height="44" rx="22" fill="#fffaf0" opacity="0.95"/>
+                  <text x="228" y="222" text-anchor="middle" font-size="21" font-weight="bold" fill="#c9662f">哈哈哈哈</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const man = container.querySelector('#b3p4-man');
+              const puff = container.querySelector('#b3p4-puff');
+              const laugh = container.querySelector('#b3p4-laugh');
+
+              man.addEventListener('click', (e) => {
+                e.stopPropagation();
+                man.classList.remove('shake-active');
+                void man.getBoundingClientRect();
+                man.classList.add('shake-active');
+                SoundFX.fart();
+                playPuff(puff);
+                laugh.setAttribute('opacity', '1');
+                setTimeout(() => SoundFX.giggle(), 420);
+              });
+            }
+          },
+
+          // Book 3 - Page 5
+          {
+            title: '第 5 页：晚安，小气球',
+            theme: 'theme-goodnight',
+            bg: '#252f52',
+            hint: '✨ 点一点床头灯，关灯睡觉啦',
+            isEnding: true,
+            paragraphs: [
+              '晚上，小满钻进被窝，拍拍肚子：“晚安，细菌小分队，明天再继续干活哦。”',
+              '爸爸关灯前说：“记住，屁是身体在说话。它说得响一点、臭一点，都没关系。”',
+              '小满把被子拉到下巴，偷偷笑：“那它今天，话说得可有点多呀。”'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p5-wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#252f52"/>
+                    <stop offset="100%" stop-color="#3a4370"/>
+                  </linearGradient>
+                  <radialGradient id="b3p5-lamp" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe7a3" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#ffe7a3" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect id="b3p5-bg" width="460" height="360" fill="url(#b3p5-wall)" style="transition:fill .8s ease"/>
+
+                <!-- 窗外夜空 -->
+                <rect x="36" y="40" width="106" height="84" rx="10" fill="#131b36"/>
+                <circle cx="80" cy="70" r="15" fill="#ffe694"/>
+                <g id="b3p5-stars" opacity="0.35" style="transition:opacity .9s ease">
+                  <circle cx="112" cy="60" r="2.4" fill="#fff5c9" class="anim-twinkle"/>
+                  <circle cx="58" cy="100" r="2" fill="#fff5c9" class="anim-twinkle-2"/>
+                  <circle cx="122" cy="104" r="1.8" fill="#fff5c9" class="anim-twinkle"/>
+                </g>
+                <rect x="36" y="40" width="106" height="84" rx="10" fill="none" stroke="#6b5f8a" stroke-width="6"/>
+                <line x1="89" y1="40" x2="89" y2="124" stroke="#6b5f8a" stroke-width="5"/>
+
+                <!-- 墙上小夜灯 -->
+                <circle id="b3p5-glow" cx="392" cy="126" r="86" fill="url(#b3p5-lamp)" style="transition:opacity .8s ease"/>
+                <line x1="392" y1="0" x2="392" y2="92" stroke="#5d5478" stroke-width="4"/>
+                <g id="b3p5-switch" class="svg-clickable">
+                  <circle cx="392" cy="116" r="30" fill="transparent"/>
+                  <path id="b3p5-shade" d="M370 92 L414 92 L404 120 L380 120 Z" fill="#f3c169" style="transition:fill .5s ease"/>
+                  <circle id="b3p5-knob" cx="392" cy="132" r="7" fill="#ffe9a6" style="transition:fill .5s ease"/>
+                </g>
+
+                <!-- 地板与地毯 -->
+                <rect x="0" y="286" width="460" height="74" fill="#1f2744"/>
+                <ellipse cx="268" cy="330" rx="176" ry="24" fill="#39456f"/>
+                <ellipse cx="268" cy="330" rx="152" ry="17" fill="#414e7c" opacity="0.55"/>
+
+                <!-- 床 -->
+                <rect x="88" y="192" width="26" height="106" rx="12" fill="#4b5480"/>
+                <rect x="100" y="246" width="336" height="34" rx="14" fill="#efe2c9"/>
+                <rect x="104" y="274" width="328" height="14" rx="6" fill="#5a4f75"/>
+                <rect x="118" y="288" width="12" height="22" rx="5" fill="#4b5480"/>
+                <rect x="406" y="288" width="12" height="22" rx="5" fill="#4b5480"/>
+
+                <!-- 枕头 -->
+                <ellipse cx="166" cy="242" rx="44" ry="20" fill="#fff6e6"/>
+
+                <!-- 被子下鼓鼓的小身体 -->
+                <path d="M198 258 Q204 214 292 208 Q372 204 438 234 L438 258 Z" fill="#6f9ec0"/>
+                <path d="M198 258 Q204 214 292 208 Q372 204 438 234" stroke="#a9cde4" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <circle cx="286" cy="238" r="3.6" fill="#ffe899" opacity="0.85"/>
+                <circle cx="340" cy="230" r="2.8" fill="#ffe899" opacity="0.85"/>
+                <circle cx="384" cy="234" r="3.2" fill="#ffe899" opacity="0.85"/>
+                <circle cx="240" cy="240" r="2.6" fill="#ffe899" opacity="0.85"/>
+
+                <!-- 熟睡的小满 -->
+                <circle cx="180" cy="212" r="27" fill="#ffd9bd"/>
+                <path d="M153 208 A27 27 0 0 1 207 208 Q196 192 180 192 Q164 192 153 208 Z" fill="#3b2920"/>
+                <path d="M168 212 Q173 216 178 212" stroke="#3b2920" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <path d="M184 212 Q189 216 194 212" stroke="#3b2920" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <path d="M176 224 Q180 228 186 224" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <circle cx="164" cy="222" r="4.5" fill="#f7a8a8" opacity="0.55"/>
+                <circle cx="196" cy="222" r="4.5" fill="#f7a8a8" opacity="0.55"/>
+                <text x="212" y="196" font-size="15" font-weight="bold" fill="#a9c4de" class="anim-zzz">Zzz</text>
+
+                <!-- 地上的小拖鞋 -->
+                <g transform="translate(348,314)">
+                  <ellipse cx="0" cy="0" rx="16" ry="8" fill="#e08b6f"/>
+                  <ellipse cx="0" cy="-4" rx="11" ry="5" fill="#f2b49c"/>
+                  <ellipse cx="26" cy="6" rx="16" ry="8" fill="#e08b6f"/>
+                  <ellipse cx="26" cy="2" rx="11" ry="5" fill="#f2b49c"/>
+                </g>
+
+                <!-- 关灯后的一声“噗” -->
+                <g id="b3p5-puff" opacity="0">
+                  <circle class="puff-cloud" cx="326" cy="232" r="10" fill="#cfd9e8"/>
+                  <circle class="puff-cloud" cx="310" cy="238" r="7" fill="#dfe7f2" style="animation-delay:.1s"/>
+                  <circle class="puff-cloud" cx="342" cy="238" r="7" fill="#dfe7f2" style="animation-delay:.18s"/>
+                </g>
+
+                <!-- 晚安字样 -->
+                <g id="b3p5-goodnight" opacity="0" style="transition:opacity .9s ease">
+                  <text x="240" y="72" text-anchor="middle" font-size="30" font-weight="bold" fill="#ffe694">晚安，噗。</text>
+                  <text x="240" y="100" text-anchor="middle" font-size="13" fill="#c9c3e0">明天见，小气球</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const lightOn = container.querySelector('#b3p5-switch');
+              const bg = container.querySelector('#b3p5-bg');
+              const glow = container.querySelector('#b3p5-glow');
+              const stars = container.querySelector('#b3p5-stars');
+              const shade = container.querySelector('#b3p5-shade');
+              const knob = container.querySelector('#b3p5-knob');
+              const puff = container.querySelector('#b3p5-puff');
+              const goodnight = container.querySelector('#b3p5-goodnight');
+              let isOn = true;
+
+              lightOn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isOn = !isOn;
+                if (isOn) {
+                  SoundFX.chime();
+                  bg.setAttribute('fill', 'url(#b3p5-wall)');
+                  glow.style.opacity = '1';
+                  stars.setAttribute('opacity', '0.35');
+                  shade.style.fill = '#f3c169';
+                  knob.style.fill = '#ffe9a6';
+                  goodnight.setAttribute('opacity', '0');
+                  puff.setAttribute('opacity', '0');
+                } else {
+                  SoundFX.lullaby();
+                  bg.setAttribute('fill', '#151b33');
+                  glow.style.opacity = '0';
+                  stars.setAttribute('opacity', '1');
+                  shade.style.fill = '#565073';
+                  knob.style.fill = '#8a7f9e';
+                  goodnight.setAttribute('opacity', '1');
+                  setTimeout(() => {
+                    SoundFX.fart(0.6);
+                    playPuff(puff);
+                  }, 520);
+                }
+              });
+            }
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. 应用状态与渲染控制
+       ========================================================================= */
+    const state = {
+      bookIndex: 0,
+      pageIndex: 0,
+      eyeCare: false,
+      isAnimating: false
+    };
+
+    const elSpread = document.getElementById('book-spread');
+    const elIllus = document.getElementById('illus-pane');
+    const elBookName = document.getElementById('book-name-label');
+    const elPageNum = document.getElementById('page-num-label');
+    const elPageTitle = document.getElementById('page-title');
+    const elParagraphs = document.getElementById('page-paragraphs');
+    const elRitualActions = document.getElementById('ritual-actions');
+    const elDots = document.getElementById('page-dots');
+    const elBtnPrev = document.getElementById('btn-prev');
+    const elBtnNext = document.getElementById('btn-next');
+    const elBtnSound = document.getElementById('btn-sound');
+    const elBtnEye = document.getElementById('btn-eyecare');
+
+    function setTheme(themeClass) {
+      const keepEyeCare = document.body.classList.contains('eye-care');
+      document.body.className = themeClass + (keepEyeCare ? ' eye-care' : '');
+    }
+
+    function updateToolButtons() {
+      const sOn = SoundFX.isEnabled();
+      elBtnSound.classList.toggle('active', sOn);
+      elBtnSound.innerHTML = sOn
+        ? '🔊 <span class="btn-label">音效</span>'
+        : '🔇 <span class="btn-label">静音</span>';
+
+      elBtnEye.classList.toggle('active', state.eyeCare);
+      document.body.classList.toggle('eye-care', state.eyeCare);
+    }
+
+    // 回到绘本目录
+    function goToCatalog() {
+      window.location.href = 'index.html';
+    }
+
+    // 渲染当前页
+    function renderPage(animateDir) {
+      const book = BOOKS[state.bookIndex];
+      const page = book.pages[state.pageIndex];
+
+      const applyContent = () => {
+        setTheme(page.theme);
+        elBookName.textContent = book.title;
+        elPageNum.textContent = `${state.pageIndex + 1} / ${book.pages.length}`;
+        elPageTitle.textContent = page.title;
+
+        // 渲染段落
+        elParagraphs.innerHTML = page.paragraphs.map(p => `<p>${p}</p>`).join('');
+
+        // 渲染插画与互动提示
+        elIllus.style.background = page.bg || '#1b2442';
+        elIllus.innerHTML = page.svg() + `<div class="interact-hint">${page.hint}</div>`;
+        if (typeof page.bindEvents === 'function') {
+          page.bindEvents(elIllus);
+        }
+
+        // 渲染结尾按钮
+        if (page.isEnding) {
+          elRitualActions.innerHTML = `
+            <button class="ritual-btn primary" id="btn-replay" type="button">🔄 再读一遍</button>
+            <button class="ritual-btn secondary" id="btn-to-catalog" type="button">🏠 回到目录</button>
+          `;
+          document.getElementById('btn-replay').addEventListener('click', () => goToPage(0, 'prev'));
+          document.getElementById('btn-to-catalog').addEventListener('click', goToCatalog);
+        } else {
+          elRitualActions.innerHTML = '';
+        }
+
+        // 渲染页码点
+        elDots.innerHTML = book.pages.map((_, idx) =>
+          `<span class="dot ${idx === state.pageIndex ? 'active' : ''}" data-dot="${idx}" title="第 ${idx + 1} 页"></span>`
+        ).join('');
+        elDots.querySelectorAll('.dot').forEach(dot => {
+          dot.addEventListener('click', () => {
+            const target = Number(dot.dataset.dot);
+            if (target !== state.pageIndex) {
+              goToPage(target, target > state.pageIndex ? 'next' : 'prev');
+            }
+          });
+        });
+
+        // 按钮状态
+        elBtnPrev.disabled = state.pageIndex === 0;
+        elBtnNext.disabled = state.pageIndex === book.pages.length - 1;
+      };
+
+      if (!animateDir) {
+        applyContent();
+        return;
+      }
+
+      state.isAnimating = true;
+      elSpread.classList.add(animateDir === 'next' ? 'flip-next' : 'flip-prev');
+      setTimeout(() => {
+        applyContent();
+        elSpread.classList.remove('flip-next', 'flip-prev');
+        state.isAnimating = false;
+      }, 220);
+    }
+
+    function goToPage(newIdx, dir) {
+      const book = BOOKS[state.bookIndex];
+      if (state.isAnimating || newIdx < 0 || newIdx >= book.pages.length) return;
+      state.pageIndex = newIdx;
+      SoundFX.pageTurn();
+      renderPage(dir);
+    }
+
+    /* =========================================================================
+       4. 事件绑定：点击、触摸滑动、键盘方向键
+       ========================================================================= */
+    document.getElementById('btn-back').addEventListener('click', goToCatalog);
+    elBtnPrev.addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
+    elBtnNext.addEventListener('click', () => goToPage(state.pageIndex + 1, 'next'));
+    document.getElementById('tap-prev').addEventListener('click', () => goToPage(state.pageIndex - 1, 'prev'));
+    document.getElementById('tap-next').addEventListener('click', () => goToPage(state.pageIndex + 1, 'next'));
+
+    // 音效与护眼模式开关
+    const handleToggleSound = () => { SoundFX.toggle(); updateToolButtons(); };
+    const handleToggleEye = () => { state.eyeCare = !state.eyeCare; SoundFX.chime(); updateToolButtons(); };
+    elBtnSound.addEventListener('click', handleToggleSound);
+    elBtnEye.addEventListener('click', handleToggleEye);
+
+    // 键盘左右翻页
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToPage(state.pageIndex + 1, 'next');
+      if (e.key === 'ArrowLeft') goToPage(state.pageIndex - 1, 'prev');
+    });
+
+    // 手机/平板左右滑动手势
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stage = document.getElementById('book-stage');
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goToPage(state.pageIndex + 1, 'next');
+        else goToPage(state.pageIndex - 1, 'prev');
+      }
+    }, { passive: true });
+
+    // 初始化按钮状态并渲染第 1 页
+    updateToolButtons();
+    renderPage(false);
+  </script>
+</body>
+</html>
