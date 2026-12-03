@@ -862,6 +862,28 @@
           osc.start(now);
           osc.stop(now + dur + 0.05);
         },
+        // 肚子咕噜：低频短音
+        rumble() {
+          const c = ensureCtx();
+          if (!c || !enabled) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          const filter = c.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(340, now);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(72, now);
+          osc.frequency.linearRampToValueAtTime(46, now + 0.55);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.7);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.75);
+        },
         // 牛叫：哞——
         moo() {
           const c = ensureCtx();
@@ -970,9 +992,10 @@
             bg: '#fbe8d0',
             hint: '✨ 点一点小满的屁股，再听一次',
             paragraphs: [
-              '晚饭后，小满窝在沙发上看他的恐龙大书，肚子忽然“咕噜”响了一声。',
-              '紧接着——“噗——”，一个又长又响的声音从屁股底下钻出来，像小号，又像一辆加足马力的摩托车。',
-              '妈妈抬起了头，爸爸抬起了头，连趴在脚边的狗狗都抬起了头。小满的脸一下子红了，可嘴角怎么压都压不住。'
+              '晚饭后，小满窝在沙发上看恐龙大书，肚子忽然“咕噜”响了一声。',
+              '紧接着——“噗——”。声音又长又响，像小号，又像一辆加足马力的摩托车。',
+              '客厅忽然安静了一秒。妈妈、爸爸，连趴在脚边的狗狗，都抬起了头。',
+              '小满把脸埋进书里，心里只有一个念头：完了，全家都听见了。'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
@@ -1107,10 +1130,11 @@
             bg: '#e6f6ef',
             hint: '✨ 点一点小肚子，气球会越鼓越大；再点小门放气',
             paragraphs: [
-              '小满捂着屁股，小声问：“爸爸，屁到底是从哪儿来的呀？”',
-              '爸爸说：“你的肚子里住着一支细菌小分队。你吃下去的饭，它们一边帮忙消化，一边吹气。气越攒越多，就变成了一个鼓鼓的小气球。”',
-              '“气球装不下了怎么办？” “那就得开一扇小门，‘噗’地放出去呀。”',
-              '小满又问：“那为什么有的屁很响，有的屁特别臭？”爸爸笑了：“跑得快的屁会响，走得慢的屁呢……味道就比较浓。”'
+              '小满捂着屁股问：“爸爸，屁是从哪儿来的呀？”',
+              '爸爸的声音从沙发那头传来：“饭在肚子里消化，细菌小分队会一边帮忙，一边吹气。”',
+              '小满按按肚子，咕噜——“气越攒越多，就变成小气球了，对不对？”',
+              '“对。装不下，就得开一扇小门。”小满抢着喊：“然后‘噗’地放出去！”',
+              '“明天去农场，牛会不会也放屁？”爸爸笑：“牛是放屁冠军。臭鼬不算，它喷的是香水。”'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
@@ -1266,15 +1290,16 @@
 
           // Book 3 - Page 3
           {
-            title: '第 3 页：谁是放屁冠军',
+            title: '第 3 页：奶牛也放屁',
             theme: 'theme-morning',
             bg: '#a9dcf4',
             hint: '✨ 点一点奶牛听它打招呼，再点一点臭鼬看看',
             paragraphs: [
-              '第二天，小满把这件事讲给好朋友豆豆听，两个人笑成一团，差点从椅子上滑下去。',
-              '“冠军一定是牛！”小满说，“它吃那么多草，肚子那么大。”爸爸点点头：“牛确实很会放屁。它肚子里有好多细菌帮它消化青草，气多得像一台小风箱。”',
-              '“那臭鼬呢？它臭得能把人熏跑！”爸爸摇摇头：“臭鼬不算。它那是从屁股旁边喷‘香水’，专门用来赶走坏家伙的，不是屁。”',
-              '小满和豆豆对看一眼，一起喊：“那冠军还是牛——哞——噗！”'
+              '第二天，幼儿园去农场。小满拉着豆豆，一直跟在奶牛后面，想看看牛肚子那么大，放的屁是不是也很响。',
+              '奶牛慢悠悠地嚼着草，忽然——“哞——噗——”。',
+              '小满笑得直不起腰，“噗”的一声，自己也漏气了。豆豆也笑个不停。',
+              '臭鼬从旁边走过，翘起尾巴——“噗”。豆豆喊：“这不算屁，是臭鼬的香水！”',
+              '下午，校车来了。'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
@@ -1421,15 +1446,308 @@
 
           // Book 3 - Page 4
           {
-            title: '第 4 页：憋住，憋住……',
+            title: '第 4 页：数到三',
+            theme: 'theme-morning',
+            bg: '#f6d97a',
+            hint: '✨ 点一点小满，看他憋得有多难受',
+            paragraphs: [
+              '小满和豆豆并排坐在校车上。',
+              '车子一颠，小满肚子里的小气球又鼓了起来。',
+              '他夹紧腿，攥住书包带，心里数：一、二、三……',
+              '车子到站，他悄悄松了口气——憋住了！',
+              '可肚子里像塞了一个硬邦邦的球，胀得他直不起腰。',
+              '豆豆问：“你怎么了？”小满摇摇头：“没事……”'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p4b-wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f9e3a6"/>
+                    <stop offset="100%" stop-color="#f0c96c"/>
+                  </linearGradient>
+                  <linearGradient id="b3p4b-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a9dcf4"/>
+                    <stop offset="100%" stop-color="#dff2c8"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="360" fill="url(#b3p4b-wall)"/>
+
+                <!-- 车顶与扶手 -->
+                <rect x="0" y="0" width="460" height="48" fill="#e8b95a"/>
+                <rect x="0" y="44" width="460" height="8" fill="#c98f3f"/>
+                <line x1="10" y1="54" x2="450" y2="54" stroke="#d9a24b" stroke-width="6" stroke-linecap="round"/>
+                <line x1="54" y1="54" x2="54" y2="76" stroke="#d9a24b" stroke-width="4" stroke-linecap="round"/>
+                <line x1="406" y1="54" x2="406" y2="76" stroke="#d9a24b" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- 车窗 -->
+                <g>
+                  <rect x="24" y="70" width="180" height="92" rx="12" fill="url(#b3p4b-sky)" stroke="#fff6d8" stroke-width="6"/>
+                  <rect x="222" y="70" width="214" height="92" rx="12" fill="url(#b3p4b-sky)" stroke="#fff6d8" stroke-width="6"/>
+                  <path d="M24 140 Q70 108 120 136 Q160 112 204 140 L204 162 L24 162 Z" fill="#8ccf87"/>
+                  <path d="M222 142 Q270 112 320 138 Q370 110 436 140 L436 162 L222 162 Z" fill="#8ccf87"/>
+                  <circle cx="70" cy="92" r="13" fill="#ffd45e"/>
+                  <ellipse cx="160" cy="86" rx="28" ry="11" fill="#ffffff" opacity="0.9"/>
+                  <ellipse cx="180" cy="82" rx="18" ry="8" fill="#ffffff" opacity="0.9"/>
+                  <g transform="translate(300, 118)">
+                    <rect x="-4" y="0" width="8" height="28" rx="3" fill="#8a6746"/>
+                    <circle cx="0" cy="-4" r="17" fill="#6fbf6a"/>
+                    <circle cx="-11" cy="4" r="13" fill="#7cc47a"/>
+                    <circle cx="11" cy="4" r="13" fill="#7cc47a"/>
+                  </g>
+                  <line x1="114" y1="70" x2="114" y2="162" stroke="#fff6d8" stroke-width="6"/>
+                  <line x1="330" y1="70" x2="330" y2="162" stroke="#fff6d8" stroke-width="6"/>
+                </g>
+
+                <!-- 窗下车身 -->
+                <rect x="0" y="162" width="460" height="10" fill="#c98f3f"/>
+
+                <!-- 座椅 -->
+                <rect x="18" y="172" width="194" height="130" rx="18" fill="#5f8fb0"/>
+                <rect x="248" y="172" width="194" height="130" rx="18" fill="#5f8fb0"/>
+                <rect x="30" y="184" width="170" height="106" rx="14" fill="#7fabcb"/>
+                <rect x="260" y="184" width="170" height="106" rx="14" fill="#7fabcb"/>
+                <path d="M58 208 Q115 198 172 208" stroke="#5f8fb0" stroke-width="3" fill="none" opacity="0.5"/>
+                <path d="M288 208 Q345 198 402 208" stroke="#5f8fb0" stroke-width="3" fill="none" opacity="0.5"/>
+
+                <!-- 憋住的气团 -->
+                <g id="b3p4b-puff" opacity="0.28">
+                  <circle class="puff-cloud" cx="120" cy="262" r="10" fill="#fffaf0"/>
+                  <circle class="puff-cloud" cx="105" cy="268" r="7" fill="#fffaf0" style="animation-delay:.1s"/>
+                  <circle class="puff-cloud" cx="135" cy="268" r="7" fill="#fffaf0" style="animation-delay:.18s"/>
+                </g>
+
+                <!-- 小满 -->
+                <g transform="translate(120, 250)">
+                  <g id="b3p4b-boy" class="svg-clickable">
+                    <path d="M-34 56 Q-34 6 0 6 Q34 6 34 56 Z" fill="#f2b24a"/>
+                    <path d="M-26 50 Q-36 72 -22 84 L-6 84 Q-14 66 -8 50 Z" fill="#5a7fb0"/>
+                    <path d="M26 50 Q36 72 22 84 L6 84 Q14 66 8 50 Z" fill="#5a7fb0"/>
+                    <ellipse cx="-22" cy="88" rx="14" ry="7" fill="#3b4a66"/>
+                    <ellipse cx="22" cy="88" rx="14" ry="7" fill="#3b4a66"/>
+                    <circle cx="0" cy="-20" r="28" fill="#ffd9bd"/>
+                    <path d="M-28 -24 Q0 -54 28 -24 Q18 -34 0 -34 Q-18 -34 -28 -24 Z" fill="#3b2920"/>
+                    <circle cx="-9" cy="-18" r="2.8" fill="#3b2920"/>
+                    <circle cx="9" cy="-18" r="2.8" fill="#3b2920"/>
+                    <path d="M-6 -8 Q0 -3 6 -8" stroke="#3b2920" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <circle cx="-18" cy="-8" r="5" fill="#f7a8a8" opacity="0.6"/>
+                    <circle cx="18" cy="-8" r="5" fill="#f7a8a8" opacity="0.6"/>
+                    <path d="M-30 16 Q-40 28 -28 36" stroke="#ffd9bd" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <path d="M30 16 Q40 28 28 36" stroke="#ffd9bd" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <path d="M-22 10 Q0 24 22 10" stroke="#e2795c" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <circle cx="-18" cy="18" r="7" fill="#ffd9bd" stroke="#e8b48f" stroke-width="1.5"/>
+                    <circle cx="18" cy="18" r="7" fill="#ffd9bd" stroke="#e8b48f" stroke-width="1.5"/>
+                  </g>
+                </g>
+
+                <!-- 豆豆 -->
+                <g transform="translate(330, 248)">
+                  <path d="M-30 52 Q-30 6 0 6 Q30 6 30 52 Z" fill="#e2795c"/>
+                  <circle cx="0" cy="-18" r="25" fill="#ffd9bd"/>
+                  <path d="M-25 -22 Q0 -48 25 -22 Q16 -30 0 -30 Q-16 -30 -25 -22 Z" fill="#5a3a2a"/>
+                  <circle cx="-8" cy="-16" r="2.6" fill="#3b2920"/>
+                  <circle cx="8" cy="-16" r="2.6" fill="#3b2920"/>
+                  <path d="M-6 -7 Q0 -2 6 -7" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <circle cx="-18" cy="-6" r="4.5" fill="#f7a8a8" opacity="0.6"/>
+                  <circle cx="18" cy="-6" r="4.5" fill="#f7a8a8" opacity="0.6"/>
+                </g>
+
+                <!-- 豆豆的问话气泡 -->
+                <g id="b3p4b-bubble" opacity="0" style="transition:opacity .3s ease">
+                  <path d="M300 108 Q300 88 322 88 L402 88 Q424 88 424 108 L424 132 Q424 152 402 152 L318 152 L304 166 L306 152 L322 152 Q300 152 300 132 Z" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <text x="362" y="126" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a5a33">你怎么了？</text>
+                </g>
+
+                <!-- 憋住计量表 -->
+                <g transform="translate(120, 130)">
+                  <rect x="-42" y="-24" width="84" height="34" rx="12" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <circle id="b3p4b-dot1" cx="-22" cy="-7" r="6" fill="#d9e6f2"/>
+                  <circle id="b3p4b-dot2" cx="0" cy="-7" r="6" fill="#d9e6f2"/>
+                  <circle id="b3p4b-dot3" cx="22" cy="-7" r="6" fill="#d9e6f2"/>
+                  <text x="0" y="22" text-anchor="middle" font-size="12" fill="#8a5a33">憋住</text>
+                </g>
+
+                <!-- 成功徽章 -->
+                <g id="b3p4b-badge" opacity="0" style="transition:opacity .3s ease">
+                  <circle cx="392" cy="196" r="30" fill="#ffd45e" stroke="#fff6d8" stroke-width="4"/>
+                  <path d="M392 178 l5 11 12 2 -9 8 2 12 -10 -6 -10 6 2 -12 -9 -8 12 -2 Z" fill="#f3a655"/>
+                  <text x="392" y="242" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a5a33">憋住了！</text>
+                  <text x="392" y="258" text-anchor="middle" font-size="11" fill="#8a5a33">但肚子好胀……</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const boy = container.querySelector('#b3p4b-boy');
+              const puff = container.querySelector('#b3p4b-puff');
+              const dots = [
+                container.querySelector('#b3p4b-dot1'),
+                container.querySelector('#b3p4b-dot2'),
+                container.querySelector('#b3p4b-dot3')
+              ];
+              const badge = container.querySelector('#b3p4b-badge');
+              const bubble = container.querySelector('#b3p4b-bubble');
+              let level = 0;
+              boy.addEventListener('click', (e) => {
+                e.stopPropagation();
+                level = Math.min(level + 1, 3);
+                SoundFX.inflate();
+                boy.classList.remove('shake-active');
+                void boy.getBoundingClientRect();
+                boy.classList.add('shake-active');
+                dots.forEach((dot, i) => dot.setAttribute('fill', i < level ? '#ffcf5c' : '#d9e6f2'));
+                if (level >= 3) {
+                  SoundFX.chime();
+                  badge.setAttribute('opacity', '1');
+                  bubble.setAttribute('opacity', '1');
+                  puff.setAttribute('opacity', '0');
+                }
+              });
+            }
+          },
+
+          // Book 3 - Page 5
+          {
+            title: '第 5 页：肚子好胀',
             theme: 'theme-morning',
             bg: '#fdf1dc',
-            hint: '✨ 点一点憋红了脸的小满，看看发生了什么',
+            hint: '✨ 点一点小满的肚子，听听它有多胀',
             paragraphs: [
-              '幼儿园里，老师正讲到最精彩的地方，小满肚子里的小气球又鼓了起来。',
-              '他不想让全班听见，就把屁股紧紧贴在坐垫上，憋得脸都红了，脚趾头都蜷了起来。',
-              '可是——“噗——”。教室安静了一秒钟，然后所有小朋友一起笑翻了，连老师都忍不住笑出了声。',
-              '放学路上，小满问：“爸爸，憋住的屁去哪儿了？”爸爸说：“它不会消失，会在肚子里转个圈，最后跟着呼吸，从鼻子里悄悄溜走。”'
+              '中午吃饭时，小满只吃了几口就放下了勺子。',
+              '肚子里的小气球鼓得难受，可他不想在学校放。',
+              '他夹紧腿，趴在桌上，连最喜欢的红烧肉都不香了。',
+              '豆豆问：“你怎么了？”小满摇摇头：“没事……”',
+              '下午上课铃响了，小满慢吞吞地走回教室。'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p5-wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fff3d9"/>
+                    <stop offset="100%" stop-color="#f4d9b0"/>
+                  </linearGradient>
+                  <linearGradient id="b3p5-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a9dcf4"/>
+                    <stop offset="100%" stop-color="#dff2c8"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="360" fill="url(#b3p5-wall)"/>
+
+                <!-- 窗户 -->
+                <g>
+                  <rect x="28" y="40" width="150" height="100" rx="10" fill="url(#b3p5-sky)" stroke="#f5e6cc" stroke-width="6"/>
+                  <circle cx="70" cy="72" r="14" fill="#ffd45e"/>
+                  <ellipse cx="130" cy="70" rx="26" ry="10" fill="#ffffff" opacity="0.9"/>
+                  <path d="M28 118 Q80 96 130 118 Q160 104 178 118 L178 140 L28 140 Z" fill="#8ccf87"/>
+                  <line x1="103" y1="40" x2="103" y2="140" stroke="#f5e6cc" stroke-width="5"/>
+                  <line x1="28" y1="90" x2="178" y2="90" stroke="#f5e6cc" stroke-width="5"/>
+                </g>
+
+                <!-- 墙上的钟和海报 -->
+                <g>
+                  <circle cx="380" cy="70" r="26" fill="#fffaf0" stroke="#c98f3f" stroke-width="5"/>
+                  <line x1="380" y1="70" x2="380" y2="56" stroke="#3b2920" stroke-width="3"/>
+                  <line x1="380" y1="70" x2="392" y2="76" stroke="#3b2920" stroke-width="3"/>
+                  <rect x="270" y="42" width="66" height="58" rx="6" fill="#e8f6ef" stroke="#7bbf9a" stroke-width="4"/>
+                  <circle cx="292" cy="66" r="8" fill="#ffd45e"/>
+                  <path d="M282 90 L300 72 L312 90 Z" fill="#7cc47a"/>
+                  <path d="M312 90 L324 78 L330 90 Z" fill="#6cc4a1"/>
+                </g>
+
+                <!-- 餐桌 -->
+                <rect x="0" y="270" width="460" height="90" fill="#d9a05b"/>
+                <rect x="0" y="270" width="460" height="12" fill="#e8b96e"/>
+
+                <!-- 小满没动的午饭 -->
+                <g transform="translate(80, 278)">
+                  <ellipse cx="0" cy="14" rx="52" ry="15" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <path d="M-34 10 Q0 -12 34 10 Z" fill="#fff6e3"/>
+                  <circle cx="-12" cy="0" r="8" fill="#f2b24a"/>
+                  <circle cx="8" cy="-2" r="9" fill="#f7a8a8"/>
+                  <path d="M18 -8 Q30 -4 24 8 Q18 14 12 8" fill="#7cc47a"/>
+                  <path d="M38 2 L50 2" stroke="#8a5a33" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M38 8 L50 8" stroke="#8a5a33" stroke-width="4" stroke-linecap="round"/>
+                </g>
+
+                <!-- 豆豆的午饭 -->
+                <g transform="translate(386, 278)">
+                  <ellipse cx="0" cy="14" rx="38" ry="13" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <path d="M-24 10 Q0 -10 24 10 Z" fill="#fff6e3"/>
+                  <circle cx="-8" cy="0" r="7" fill="#f2b24a"/>
+                  <circle cx="8" cy="-2" r="8" fill="#f7a8a8"/>
+                </g>
+
+                <!-- 小满 -->
+                <g transform="translate(160, 244)">
+                  <g id="b3p5-boy" class="svg-clickable">
+                    <path d="M-30 46 Q-30 4 0 4 Q30 4 30 46 Z" fill="#f2b24a"/>
+                    <circle cx="0" cy="-20" r="25" fill="#ffd9bd"/>
+                    <path d="M-25 -22 Q0 -48 25 -22 Q16 -30 0 -30 Q-16 -30 -25 -22 Z" fill="#3b2920"/>
+                    <path d="M-11 -24 L-5 -20" stroke="#3b2920" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M11 -24 L5 -20" stroke="#3b2920" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="-8" cy="-17" r="2.4" fill="#3b2920"/>
+                    <circle cx="8" cy="-17" r="2.4" fill="#3b2920"/>
+                    <path d="M-6 -6 Q0 -1 6 -6" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <circle cx="-17" cy="-8" r="4.5" fill="#f7a8a8" opacity="0.6"/>
+                    <circle cx="17" cy="-8" r="4.5" fill="#f7a8a8" opacity="0.6"/>
+                    <path d="M-24 20 Q-38 30 -24 38" stroke="#ffd9bd" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <circle cx="-16" cy="34" r="8" fill="#ffd9bd" stroke="#e8b48f" stroke-width="1.5"/>
+                    <path d="M24 20 Q38 32 32 44" stroke="#ffd9bd" stroke-width="9" fill="none" stroke-linecap="round"/>
+                    <circle cx="32" cy="46" r="7" fill="#ffd9bd" stroke="#e8b48f" stroke-width="1.5"/>
+                    <circle id="b3p5-belly" class="svg-clickable" cx="0" cy="28" r="20" fill="#f7a8a8" opacity="0.3"/>
+                  </g>
+                </g>
+
+                <!-- 肚子咕噜气泡 -->
+                <g id="b3p5-rumble" opacity="0" style="transition:opacity .25s ease">
+                  <path d="M96 150 Q96 132 114 132 L166 132 Q184 132 184 150 L184 168 Q184 186 166 186 L116 186 L102 198 L104 186 L114 186 Q96 186 96 168 Z" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <text x="140" y="166" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a5a33">咕噜……</text>
+                </g>
+
+                <!-- 豆豆 -->
+                <g transform="translate(320, 242)">
+                  <path d="M-28 48 Q-28 6 0 6 Q28 6 28 48 Z" fill="#e2795c"/>
+                  <circle cx="0" cy="-18" r="24" fill="#ffd9bd"/>
+                  <path d="M-24 -20 Q0 -46 24 -20 Q15 -28 0 -28 Q-15 -28 -24 -20 Z" fill="#5a3a2a"/>
+                  <path d="M-10 -22 L-4 -18" stroke="#3b2920" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M10 -22 L4 -18" stroke="#3b2920" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="-7" cy="-15" r="2.3" fill="#3b2920"/>
+                  <circle cx="7" cy="-15" r="2.3" fill="#3b2920"/>
+                  <path d="M-5 -5 Q0 -1 5 -5" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 豆豆的问话气泡 -->
+                <g>
+                  <path d="M286 132 Q286 114 306 114 L400 114 Q420 114 420 132 L420 156 Q420 174 400 174 L308 174 L294 188 L296 174 L306 174 Q286 174 286 156 Z" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <text x="353" y="147" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a5a33">你怎么了？</text>
+                </g>
+              </svg>
+            `,
+            bindEvents(container) {
+              const belly = container.querySelector('#b3p5-belly');
+              const boy = container.querySelector('#b3p5-boy');
+              const bubble = container.querySelector('#b3p5-rumble');
+              belly.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.rumble();
+                boy.classList.remove('shake-active');
+                void boy.getBoundingClientRect();
+                boy.classList.add('shake-active');
+                bubble.setAttribute('opacity', '1');
+              });
+            }
+          },
+
+          // Book 3 - Page 6
+          {
+            title: '第 6 页：憋住，憋住……',
+            theme: 'theme-morning',
+            bg: '#fdf1dc',
+            hint: '✨ 点一点小满，看看他憋不憋得住',
+            paragraphs: [
+              '老师的故事正讲到最精彩的地方，小满肚子里的小气球更鼓了。',
+              '他不想让全班听见，憋住了。',
+              '可是——“噗——”。教室安静了一秒，然后所有小朋友一起笑翻了，连老师都忍不住笑出了声。',
+              '小满也跟着笑。笑到一半，他忽然发现：肚子不胀了。',
+              '他愣了愣：那憋住的屁，到底去哪儿了？'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
@@ -1583,16 +1901,137 @@
             }
           },
 
-          // Book 3 - Page 5
+          // Book 3 - Page 7
           {
-            title: '第 5 页：晚安，小气球',
+            title: '第 7 页：舒服多了',
+            theme: 'theme-morning',
+            bg: '#dff2f4',
+            hint: '✨ 点一点小满，听他舒舒服服放出来',
+            paragraphs: [
+              '放学回家，小满冲进厕所，关上门。',
+              '“噗——”。又长又响，像小号，又像一辆加足马力的摩托车。',
+              '肚子一下子瘪了。小满长长地舒了口气：“舒服多了！”',
+              '爸爸在门外笑：“憋了一下午，难受坏了吧？”',
+              '小满揉揉肚子：“还是放出来舒服。”'
+            ],
+            svg: () => `
+              <svg viewBox="0 0 460 360" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="b3p7-wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#dff2f4"/>
+                    <stop offset="100%" stop-color="#b7dde8"/>
+                  </linearGradient>
+                  <linearGradient id="b3p7-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffd9a0"/>
+                    <stop offset="100%" stop-color="#ffb37a"/>
+                  </linearGradient>
+                </defs>
+                <rect width="460" height="360" fill="url(#b3p7-wall)"/>
+
+                <!-- 瓷砖缝 -->
+                <g stroke="#9fcfd9" stroke-width="2" opacity="0.5">
+                  <line x1="0" y1="120" x2="460" y2="120"/>
+                  <line x1="0" y1="200" x2="460" y2="200"/>
+                  <line x1="120" y1="0" x2="120" y2="360"/>
+                  <line x1="240" y1="0" x2="240" y2="360"/>
+                  <line x1="360" y1="0" x2="360" y2="360"/>
+                </g>
+
+                <!-- 窗户 -->
+                <g>
+                  <rect x="300" y="40" width="120" height="100" rx="10" fill="url(#b3p7-sky)" stroke="#fff6e3" stroke-width="6"/>
+                  <circle cx="390" cy="76" r="16" fill="#fff0b0"/>
+                  <path d="M300 116 Q340 96 380 116 Q410 100 420 116 L420 140 L300 140 Z" fill="#e8a86b"/>
+                  <line x1="360" y1="40" x2="360" y2="140" stroke="#fff6e3" stroke-width="5"/>
+                  <line x1="300" y1="90" x2="420" y2="90" stroke="#fff6e3" stroke-width="5"/>
+                </g>
+
+                <!-- 镜子与洗手台 -->
+                <g>
+                  <rect x="50" y="40" width="110" height="90" rx="8" fill="#eaf7fa" stroke="#8fbfc9" stroke-width="5"/>
+                  <path d="M70 110 L100 60 L130 110 Z" fill="#bfe3e8" opacity="0.6"/>
+                  <rect x="40" y="150" width="140" height="18" rx="6" fill="#fffaf0" stroke="#8fbfc9" stroke-width="4"/>
+                  <rect x="70" y="168" width="80" height="52" rx="8" fill="#c9e8ee" stroke="#8fbfc9" stroke-width="4"/>
+                  <path d="M100 150 Q100 132 120 132" stroke="#8fbfc9" stroke-width="6" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <!-- 马桶 -->
+                <g>
+                  <rect x="60" y="250" width="70" height="44" rx="10" fill="#fffaf0" stroke="#8fbfc9" stroke-width="4"/>
+                  <rect x="70" y="258" width="50" height="10" rx="5" fill="#e8f4f6"/>
+                  <path d="M65 294 Q95 322 125 294 L125 336 Q95 350 65 336 Z" fill="#fffaf0" stroke="#8fbfc9" stroke-width="4"/>
+                  <ellipse cx="95" cy="296" rx="30" ry="10" fill="#e8f4f6" stroke="#8fbfc9" stroke-width="3"/>
+                  <circle cx="118" cy="258" r="5" fill="#8fbfc9"/>
+                  <rect x="132" y="238" width="10" height="26" rx="4" fill="#fffaf0" stroke="#8fbfc9" stroke-width="3"/>
+                </g>
+
+                <!-- 小满 -->
+                <g transform="translate(230, 250)">
+                  <g id="b3p7-boy" class="svg-clickable">
+                    <path d="M-26 44 Q-26 6 0 6 Q26 6 26 44 Z" fill="#f2b24a"/>
+                    <path d="M-20 42 L-20 78" stroke="#5a7fb0" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M20 42 L20 78" stroke="#5a7fb0" stroke-width="14" stroke-linecap="round"/>
+                    <ellipse cx="-20" cy="82" rx="12" ry="6" fill="#3b4a66"/>
+                    <ellipse cx="20" cy="82" rx="12" ry="6" fill="#3b4a66"/>
+                    <circle cx="0" cy="-18" r="24" fill="#ffd9bd"/>
+                    <path d="M-24 -20 Q0 -46 24 -20 Q15 -28 0 -28 Q-15 -28 -24 -20 Z" fill="#3b2920"/>
+                    <path d="M-9 -20 Q-5 -24 -1 -20" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M1 -20 Q5 -24 9 -20" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <circle cx="-7" cy="-13" r="2.3" fill="#3b2920"/>
+                    <circle cx="7" cy="-13" r="2.3" fill="#3b2920"/>
+                    <path d="M-6 -4 Q0 4 6 -4" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <circle cx="-16" cy="-6" r="4.5" fill="#f7a8a8" opacity="0.6"/>
+                    <circle cx="16" cy="-6" r="4.5" fill="#f7a8a8" opacity="0.6"/>
+                    <path d="M-20 18 Q-34 28 -20 36" stroke="#ffd9bd" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <circle cx="-12" cy="32" r="7" fill="#ffd9bd" stroke="#e8b48f" stroke-width="1.5"/>
+                    <path d="M20 18 Q34 28 24 38" stroke="#ffd9bd" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <circle cx="24" cy="40" r="7" fill="#ffd9bd" stroke="#e8b48f" stroke-width="1.5"/>
+                  </g>
+                </g>
+
+                <!-- 屁云 -->
+                <g id="b3p7-puff" opacity="0">
+                  <circle class="puff-cloud" cx="214" cy="300" r="12" fill="#fffaf0"/>
+                  <circle class="puff-cloud" cx="190" cy="310" r="8" fill="#fffaf0" style="animation-delay:.1s"/>
+                  <circle class="puff-cloud" cx="238" cy="310" r="8" fill="#fffaf0" style="animation-delay:.18s"/>
+                </g>
+
+                <!-- 舒服多了气泡 -->
+                <g id="b3p7-bubble" opacity="0" style="transition:opacity .3s ease">
+                  <path d="M250 120 Q250 100 272 100 L370 100 Q392 100 392 120 L392 146 Q392 166 370 166 L286 166 L270 180 L274 166 L272 166 Q250 166 250 146 Z" fill="#fffaf0" stroke="#e2b98e" stroke-width="3"/>
+                  <text x="321" y="139" text-anchor="middle" font-size="16" font-weight="bold" fill="#8a5a33">舒服多了！</text>
+                </g>
+
+                <!-- 地垫 -->
+                <ellipse cx="230" cy="340" rx="120" ry="12" fill="#8fbfc9" opacity="0.4"/>
+              </svg>
+            `,
+            bindEvents(container) {
+              const boy = container.querySelector('#b3p7-boy');
+              const puff = container.querySelector('#b3p7-puff');
+              const bubble = container.querySelector('#b3p7-bubble');
+              boy.addEventListener('click', (e) => {
+                e.stopPropagation();
+                SoundFX.fart();
+                playPuff(puff);
+                bubble.setAttribute('opacity', '1');
+              });
+            }
+          },
+
+          // Book 3 - Page 8
+          {
+            title: '第 8 页：晚安，小气球',
             theme: 'theme-goodnight',
             bg: '#252f52',
             hint: '✨ 点一点床头灯，关灯睡觉啦',
             isEnding: true,
             paragraphs: [
-              '晚上，小满钻进被窝，拍拍肚子：“晚安，细菌小分队，明天再继续干活哦。”',
-              '爸爸关灯前说：“记住，屁是身体在说话。它说得响一点、臭一点，都没关系。”',
+              '晚上，小满钻进被窝，还在想那个问题。',
+              '爸爸关灯前说：“憋住的屁不会消失。它会在肚子里转个圈，最后跟着呼吸，从鼻子里溜走。”',
+              '“那要是憋不住呢？”“那就‘噗’地跑出来呀。”爸爸笑。',
+              '“那还是跑出来舒服。”小满拍拍肚子，“晚安，细菌小分队。”',
+              '爸爸笑了：“屁是身体在说话。说得响一点、臭一点，都没关系。”',
               '小满把被子拉到下巴，偷偷笑：“那它今天，话说得可有点多呀。”'
             ],
             svg: () => `

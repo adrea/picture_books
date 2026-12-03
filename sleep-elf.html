@@ -904,9 +904,10 @@
             theme: 'theme-morning',
             hint: '✨ 点一点能量电池，看看豆豆为什么没力气',
             paragraphs: [
-              '豆豆精力超级旺盛，可他最不喜欢睡觉了。',
+              '豆豆精力超级旺盛，可他最不喜欢睡觉。',
               '每天晚上，只要一说“该睡觉啦”，豆豆就把头摇得像拨浪鼓：“不要不要！闭上眼睛什么都看不见，我还想玩！”',
-              '昨晚他又磨磨蹭蹭到很晚才睡。结果第二天早上，太阳都晒到屁股了，豆豆眼皮沉得像挂了大石头，连最喜欢的滑滑梯都爬不动，跑两步就气喘吁吁。'
+              '昨晚他又磨蹭到很晚。第二天早上，太阳都晒到屁股了，他眼皮沉得像挂了大石头，连最喜欢的滑滑梯都爬不动。',
+              '他打了个哈欠，心想：要是能不睡觉，该多好呀。'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
@@ -961,11 +962,13 @@
           {
             title: '第 2 页：害羞的睡觉小精灵',
             theme: 'theme-magic',
-            hint: '✨ 点一点发光的小精灵，洒下金色星尘',
+            hint: '✨ 找一找树洞里的三个小精灵，点一点它们',
             paragraphs: [
               '豆豆撅着嘴问妈妈：“为什么我今天一点力气都没有呀？”',
-              '妈妈神秘地小声说：“因为昨晚你睡太晚，把睡觉小精灵吓跑啦！”',
-              '在每个小朋友的身体里，都住着一群害羞又勤劳的小精灵。只有等小朋友早早关灯、乖乖睡着，它们才会踮着脚尖钻出来干活——有的提着星光水壶帮你悄悄长高，有的挥着金色小扫把扫走疲惫，还有的扛着大电池，把你的身体充满百分百的电力！'
+              '妈妈小声说：“昨晚你睡太晚，把睡觉小精灵吓跑啦。”',
+              '“睡觉小精灵？”豆豆眼睛亮了。',
+              '“它们住在小树洞里，很害羞。你关灯睡着，它们才出来干活。”',
+              '“那我能看见它们吗？”妈妈笑：“你得先睡着，它们才肯出来。”'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
@@ -976,49 +979,85 @@
                   </radialGradient>
                 </defs>
                 <rect width="460" height="360" fill="#1e1a42"/>
+
+                <!-- 找一找计数 -->
+                <g>
+                  <rect x="150" y="24" width="160" height="34" rx="17" fill="#fffaf0" opacity="0.94"/>
+                  <text id="b2p2-count" x="230" y="46" text-anchor="middle" font-size="15" font-weight="bold" fill="#8a5a33">找到 0 / 3</text>
+                </g>
                 <!-- 魔法树干与树洞 -->
                 <path d="M110 360 L140 80 Q230 30 320 80 L350 360 Z" fill="#593f34"/>
                 <ellipse cx="230" cy="225" rx="76" ry="88" fill="#2b1b16"/>
                 <ellipse cx="230" cy="225" rx="68" ry="78" fill="url(#b2p2-hole)"/>
                 <!-- 三个互动小精灵 -->
                 <!-- 1. 星光水壶精灵 -->
-                <g class="b2p2-elf svg-clickable anim-float" transform="translate(110, 175)">
-                  <circle r="28" fill="#ffe68a" opacity="0.24"/>
-                  <path d="M-12 10 L0 -16 L12 10 Z" fill="#6cc4a1"/>
-                  <circle cy="-8" r="11" fill="#ffe1c4"/>
-                  <path d="M-12 -15 L0 -32 L12 -15 Z" fill="#f3a655"/>
-                  <rect x="12" y="-2" width="14" height="12" rx="3" fill="#8fd3fe"/>
-                  <text x="0" y="34" text-anchor="middle" fill="#ffe9ad" font-size="12">帮你长高</text>
+                <g class="b2p2-elf svg-clickable" transform="translate(110, 175)">
+                  <g class="anim-float">
+                    <g class="elf-shape">
+                      <circle r="28" fill="#ffe68a" opacity="0.24"/>
+                      <path d="M-12 10 L0 -16 L12 10 Z" fill="#6cc4a1"/>
+                      <circle cy="-8" r="11" fill="#ffe1c4"/>
+                      <path d="M-12 -15 L0 -32 L12 -15 Z" fill="#f3a655"/>
+                      <rect x="12" y="-2" width="14" height="12" rx="3" fill="#8fd3fe"/>
+                      <text x="0" y="34" text-anchor="middle" fill="#ffe9ad" font-size="12">帮你长高</text>
+                    </g>
+                  </g>
                 </g>
                 <!-- 2. 金色小扫把精灵 -->
-                <g class="b2p2-elf svg-clickable anim-float" transform="translate(230, 210)">
-                  <circle r="30" fill="#ffe68a" opacity="0.28"/>
-                  <path d="M-13 12 L0 -16 L13 12 Z" fill="#7fa6f0"/>
-                  <circle cy="-8" r="12" fill="#ffe1c4"/>
-                  <path d="M-13 -15 L0 -33 L13 -15 Z" fill="#e87a90"/>
-                  <line x1="14" y1="-10" x2="26" y2="16" stroke="#f5c35c" stroke-width="3"/>
-                  <polygon points="22,14 32,12 30,24 20,22" fill="#ffd966"/>
-                  <text x="0" y="38" text-anchor="middle" fill="#ffe9ad" font-size="12">扫走疲惫</text>
+                <g class="b2p2-elf svg-clickable" transform="translate(230, 210)">
+                  <g class="anim-float">
+                    <g class="elf-shape">
+                      <circle r="30" fill="#ffe68a" opacity="0.28"/>
+                      <path d="M-13 12 L0 -16 L13 12 Z" fill="#7fa6f0"/>
+                      <circle cy="-8" r="12" fill="#ffe1c4"/>
+                      <path d="M-13 -15 L0 -33 L13 -15 Z" fill="#e87a90"/>
+                      <line x1="14" y1="-10" x2="26" y2="16" stroke="#f5c35c" stroke-width="3"/>
+                      <polygon points="22,14 32,12 30,24 20,22" fill="#ffd966"/>
+                      <text x="0" y="38" text-anchor="middle" fill="#ffe9ad" font-size="12">扫走疲惫</text>
+                    </g>
+                  </g>
                 </g>
                 <!-- 3. 扛电池精灵 -->
-                <g class="b2p2-elf svg-clickable anim-float" transform="translate(350, 175)">
-                  <circle r="28" fill="#ffe68a" opacity="0.24"/>
-                  <path d="M-12 10 L0 -16 L12 10 Z" fill="#f09a65"/>
-                  <circle cy="-8" r="11" fill="#ffe1c4"/>
-                  <path d="M-12 -15 L0 -32 L12 -15 Z" fill="#7be084"/>
-                  <rect x="-28" y="-12" width="16" height="24" rx="3" fill="#7be084" stroke="#fff" stroke-width="1.5"/>
-                  <text x="0" y="34" text-anchor="middle" fill="#ffe9ad" font-size="12">充满电力</text>
+                <g class="b2p2-elf svg-clickable" transform="translate(350, 175)">
+                  <g class="anim-float">
+                    <g class="elf-shape">
+                      <circle r="28" fill="#ffe68a" opacity="0.24"/>
+                      <path d="M-12 10 L0 -16 L12 10 Z" fill="#f09a65"/>
+                      <circle cy="-8" r="11" fill="#ffe1c4"/>
+                      <path d="M-12 -15 L0 -32 L12 -15 Z" fill="#7be084"/>
+                      <rect x="-28" y="-12" width="16" height="24" rx="3" fill="#7be084" stroke="#fff" stroke-width="1.5"/>
+                      <text x="0" y="34" text-anchor="middle" fill="#ffe9ad" font-size="12">充满电力</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 找齐三个小精灵后的庆祝横幅（放在最上层） -->
+                <g id="b2p2-done" opacity="0" style="transition: opacity .3s ease;">
+                  <rect x="120" y="294" width="220" height="30" rx="15" fill="#ffe68a" opacity="0.95"/>
+                  <text x="230" y="314" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a5a33">三个小精灵都找到啦！</text>
                 </g>
               </svg>
             `,
             bindEvents(container) {
-              container.querySelectorAll('.b2p2-elf').forEach(elf => {
+              const found = new Set();
+              const count = container.querySelector('#b2p2-count');
+              const done = container.querySelector('#b2p2-done');
+              container.querySelectorAll('.b2p2-elf').forEach((elf, idx) => {
                 elf.addEventListener('click', (e) => {
                   e.stopPropagation();
                   SoundFX.magicCharge();
-                  elf.classList.remove('sparkle-active');
-                  void elf.getBoundingClientRect();
-                  elf.classList.add('sparkle-active');
+                  const shape = elf.querySelector('.elf-shape');
+                  shape.classList.remove('sparkle-active');
+                  void shape.getBoundingClientRect();
+                  shape.classList.add('sparkle-active');
+                  if (!found.has(idx)) {
+                    found.add(idx);
+                    count.textContent = `找到 ${found.size} / 3`;
+                    if (found.size === 3) {
+                      SoundFX.chime();
+                      done.setAttribute('opacity', '1');
+                    }
+                  }
                 });
               });
             }
@@ -1026,13 +1065,15 @@
 
           // Book 2 - Page 3
           {
-            title: '第 3 页：把舞台留给小精灵',
+            title: '第 3 页：抓个小精灵',
             theme: 'theme-night',
             hint: '✨ 点一点金色能量罐，帮豆豆装满快乐能量',
             paragraphs: [
-              '原来睡觉不是浪费时间，而是在给小精灵们腾出干活的时间呀！',
-              '那天晚上，夜幕刚降临，豆豆就主动收好玩具，乖乖钻进了软绵绵的被窝里。',
-              '“小精灵们，我闭眼睛啦，你们快出来干活吧！”豆豆在心里说完，放慢了呼吸。很快，一群闪着微光的小精灵溜了出来，哼着歌谣，往他身体里装进了满满一罐金色的快乐能量。'
+              '那天晚上，豆豆早早就钻进了被窝。可他没睡——他要把小精灵抓个正着。',
+              '他闭上眼睛，留了一条小缝。等呀等，等到眼皮越来越沉。',
+              '忽然，一点金色的光从枕头边飘过。接着是第二点、第三点。他听见细细的歌声，还有“叮”的一声。',
+              '豆豆想睁大眼睛，可眼皮不听话了。然后，他就什么也不知道了。',
+              '小精灵们从月光里溜出来，轻手轻脚地干起活来。金色的能量罐，一点一点满了。'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
@@ -1059,11 +1100,13 @@
                   <text id="b2p3-pct" x="0" y="76" text-anchor="middle" fill="#ffe8a3" font-size="14" font-weight="bold">快乐能量 40%</text>
                 </g>
                 <!-- 忙碌的小精灵 -->
-                <g class="anim-float" transform="translate(295, 118)">
-                  <circle r="22" fill="#ffe68a" opacity="0.25"/>
-                  <path d="M-10 8 L0 -12 L10 8 Z" fill="#6cc4a1"/>
-                  <circle cy="-6" r="9" fill="#ffe1c4"/>
-                  <path d="M-10 -12 L0 -25 L10 -12 Z" fill="#f3a655"/>
+                <g transform="translate(295, 118)">
+                  <g class="anim-float">
+                    <circle r="22" fill="#ffe68a" opacity="0.25"/>
+                    <path d="M-10 8 L0 -12 L10 8 Z" fill="#6cc4a1"/>
+                    <circle cy="-6" r="9" fill="#ffe1c4"/>
+                    <path d="M-10 -12 L0 -25 L10 -12 Z" fill="#f3a655"/>
+                  </g>
                 </g>
               </svg>
             `,
@@ -1090,8 +1133,11 @@
             theme: 'theme-morning',
             hint: '✨ 点一点元气小火箭，咻地一下发射！',
             paragraphs: [
-              '第二天清晨，第一缕阳光刚照进窗户，豆豆就自然醒了。',
-              '他一骨碌坐起来，浑身轻飘飘的，像刚充满电的小火箭！他迎着凉爽的晨风跑出门，不仅第一个玩上了滑滑梯，还觉得自己跑得比昨天更快、跳得比昨天更高了。'
+              '第二天清晨，第一缕阳光照进窗户，豆豆自己醒了。',
+              '他一骨碌坐起来，浑身轻飘飘的，像刚充满电的小火箭。',
+              '他跑到院子里，第一个爬上滑滑梯，又“嗖”地滑下来——比昨天快，也比昨天高。',
+              '豆豆忽然停住，抬头一看——半空中挂着一个“100%”的满电徽章，正在发光。',
+              '“昨晚，小精灵一定来过！”他笑了。'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
@@ -1144,65 +1190,158 @@
 
           // Book 2 - Page 5 (晚安小仪式)
           {
-            title: '第 5 页：晚安小仪式',
+            title: '第 5 页：明天见，小精灵',
             theme: 'theme-goodnight',
-            hint: '✨ 点击关灯开关，请出睡觉小精灵吧',
+            hint: '✨ 点一点床头灯，关灯请出小精灵',
             isEnding: true,
             paragraphs: [
-              '睡觉小精灵已经在树洞口等我们啦！',
-              '点击关灯盖好被子，让小精灵出来为你充满明天 100% 的能量吧。'
+              '晚上，豆豆自己收好玩具，钻进被窝。',
+              '他朝门口摆摆手：“小精灵，今晚早点来。我给你们留了门。”',
+              '他想了想，又小声补了一句：“饼干在床头，别客气。”',
+              '啪。灯灭了。黑暗里，亮起了两点小小的光。',
+              '豆豆闭上眼睛，笑了：“明天见。”'
             ],
             svg: () => `
               <svg viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
-                <rect id="b2p5-bg" width="460" height="360" fill="#262952" style="transition: fill 0.8s ease;"/>
-                <!-- 关灯后出现的睡觉小精灵与星尘 -->
-                <g id="b2p5-elves" opacity="0.15" style="transition: opacity 0.9s ease;">
-                  <circle cx="90" cy="70" r="3" fill="#fff5ba" class="anim-twinkle"/>
-                  <circle cx="360" cy="76" r="3" fill="#fff5ba" class="anim-twinkle-2"/>
-                  <text x="230" y="84" text-anchor="middle" fill="#ffe8a8" font-size="22" font-weight="bold">小精灵来为你充电啦 ✨</text>
-                  <g class="anim-float" transform="translate(120, 185)">
-                    <circle r="24" fill="#ffe68a" opacity="0.26"/>
-                    <path d="M-11 10 L0 -14 L11 10 Z" fill="#6cc4a1"/>
-                    <circle cy="-7" r="10" fill="#ffe1c4"/>
-                    <path d="M-11 -13 L0 -28 L11 -13 Z" fill="#f3a655"/>
-                  </g>
-                  <g class="anim-float" transform="translate(340, 185)">
-                    <circle r="24" fill="#ffe68a" opacity="0.26"/>
-                    <path d="M-11 10 L0 -14 L11 10 Z" fill="#7fa6f0"/>
-                    <circle cy="-7" r="10" fill="#ffe1c4"/>
-                    <path d="M-11 -13 L0 -28 L11 -13 Z" fill="#e87a90"/>
+                <defs>
+                  <radialGradient id="b2p5-lampGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe49e" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#ffe49e" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="b2p5-window" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1b2444"/>
+                    <stop offset="100%" stop-color="#2d3a6b"/>
+                  </linearGradient>
+                </defs>
+                <rect id="b2p5-bg" width="460" height="360" fill="#2e3357" style="transition: fill .8s ease;"/>
+
+                <!-- 窗户与月亮 -->
+                <g>
+                  <rect x="120" y="38" width="100" height="96" rx="10" fill="url(#b2p5-window)" stroke="#c9b28e" stroke-width="5"/>
+                  <path d="M150 60 A18 18 0 1 0 170 84 A14 14 0 1 1 150 60 Z" fill="#ffe799"/>
+                  <circle cx="190" cy="58" r="2.4" fill="#fff6c2" class="anim-twinkle"/>
+                  <circle cx="205" cy="86" r="2" fill="#fff6c2" class="anim-twinkle-2"/>
+                  <line x1="170" y1="38" x2="170" y2="134" stroke="#c9b28e" stroke-width="4"/>
+                  <line x1="120" y1="86" x2="220" y2="86" stroke="#c9b28e" stroke-width="4"/>
+                </g>
+
+                <!-- 留了一条缝的门 -->
+                <g>
+                  <rect x="20" y="64" width="82" height="274" rx="8" fill="#242b4d" stroke="#46527c" stroke-width="4"/>
+                  <rect x="27" y="72" width="52" height="258" rx="4" fill="#2f3860"/>
+                  <rect x="79" y="72" width="9" height="258" fill="#ffe6a3" opacity="0.6"/>
+                  <circle cx="71" cy="206" r="4" fill="#ffd45e"/>
+                  <ellipse cx="82" cy="338" rx="24" ry="6" fill="#ffe6a3" opacity="0.2"/>
+                </g>
+
+                <!-- 墙上的画与玩具架 -->
+                <g>
+                  <rect x="300" y="54" width="92" height="64" rx="6" fill="#3a466e" stroke="#c9b28e" stroke-width="4"/>
+                  <circle cx="330" cy="80" r="12" fill="#ffe799"/>
+                  <path d="M350 100 L360 76 L370 100 Z" fill="#7cc47a"/>
+                  <rect x="300" y="132" width="120" height="10" rx="5" fill="#8a6746"/>
+                  <circle cx="318" cy="126" r="8" fill="#ff7c6e"/>
+                  <rect x="336" y="118" width="14" height="14" rx="3" fill="#6cc4a1"/>
+                  <rect x="360" y="116" width="30" height="16" rx="4" fill="#f3a655"/>
+                  <circle cx="370" cy="130" r="4" fill="#3b2920"/>
+                  <circle cx="382" cy="130" r="4" fill="#3b2920"/>
+                </g>
+
+                <!-- 床与豆豆 -->
+                <g>
+                  <rect x="240" y="190" width="200" height="42" rx="12" fill="#6f4f3e"/>
+                  <rect x="250" y="222" width="190" height="98" rx="14" fill="#8f6347"/>
+                  <rect x="258" y="228" width="174" height="84" rx="12" fill="#f6e7cf"/>
+                  <rect x="300" y="214" width="92" height="42" rx="18" fill="#fffaf0"/>
+                  <circle cx="350" cy="222" r="22" fill="#ffd9bd"/>
+                  <path d="M328 220 Q350 194 372 220 Q362 208 350 208 Q338 208 328 220 Z" fill="#3b2920"/>
+                  <path d="M340 224 Q345 228 350 224" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <path d="M356 224 Q361 228 366 224" stroke="#3b2920" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <path d="M346 232 Q350 236 354 232" stroke="#3b2920" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                  <circle cx="326" cy="230" r="4" fill="#f7a8a8" opacity="0.6"/>
+                  <circle cx="374" cy="230" r="4" fill="#f7a8a8" opacity="0.6"/>
+                  <path d="M258 260 Q340 240 432 260 L432 312 L258 312 Z" fill="#6387c9"/>
+                  <circle cx="300" cy="280" r="3" fill="#ffe9a6"/>
+                  <circle cx="340" cy="292" r="2.5" fill="#ffe9a6"/>
+                  <circle cx="390" cy="276" r="3" fill="#ffe9a6"/>
+                  <rect x="250" y="316" width="16" height="20" rx="4" fill="#5f4434"/>
+                  <rect x="418" y="316" width="16" height="20" rx="4" fill="#5f4434"/>
+                </g>
+
+                <!-- 床头柜、饼干与台灯 -->
+                <g>
+                  <rect x="170" y="262" width="64" height="66" rx="8" fill="#6f4f3e"/>
+                  <rect x="178" y="270" width="48" height="8" rx="4" fill="#8a6746"/>
+                  <ellipse cx="202" cy="262" rx="24" ry="7" fill="#e8dcc8"/>
+                  <circle cx="202" cy="256" r="10" fill="#d9a05b"/>
+                  <circle cx="198" cy="253" r="1.6" fill="#8a5a33"/>
+                  <circle cx="205" cy="252" r="1.6" fill="#8a5a33"/>
+                  <circle cx="202" cy="259" r="1.6" fill="#8a5a33"/>
+                  <g id="b2p5-lamp" class="svg-clickable">
+                    <circle cx="208" cy="216" r="40" fill="transparent"/>
+                    <rect x="202" y="232" width="12" height="26" rx="4" fill="#d9b382"/>
+                    <path id="b2p5-shade" d="M184 232 L232 232 L222 198 L194 198 Z" fill="#ffd982" style="transition: fill .5s ease;"/>
+                    <line x1="228" y1="218" x2="228" y2="242" stroke="#f5e6cc" stroke-width="2"/>
+                    <circle cx="228" cy="244" r="4" fill="#f3a655"/>
+                    <circle cx="208" cy="216" r="30" fill="#ffe599" opacity="0.18"/>
                   </g>
                 </g>
-                <!-- 关灯拉绳按钮 -->
-                <g id="b2p5-switch" class="svg-clickable" transform="translate(230, 212)">
-                  <circle r="54" fill="#ffe599" opacity="0.2"/>
-                  <circle id="b2p5-btn" r="42" fill="#f3a655" stroke="#fff4d1" stroke-width="4" style="transition: fill 0.5s ease;"/>
-                  <text id="b2p5-label" x="0" y="7" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">点击关灯</text>
+
+                <!-- 地毯 -->
+                <ellipse cx="250" cy="340" rx="150" ry="12" fill="#3f4a78" opacity="0.7"/>
+
+                <!-- 关灯遮罩 -->
+                <rect id="b2p5-dim" width="460" height="360" fill="#0d1226" opacity="0" style="transition: opacity .7s ease;" pointer-events="none"/>
+
+                <!-- 台灯光晕（关灯后消失） -->
+                <circle id="b2p5-glow" cx="208" cy="214" r="100" fill="url(#b2p5-lampGlow)" opacity="0.55" style="transition: opacity .7s ease;" pointer-events="none"/>
+
+                <!-- 关灯后出现的两个小精灵 -->
+                <g id="b2p5-elves" opacity="0.12" style="transition: opacity .9s ease;" pointer-events="none">
+                  <g transform="translate(118, 224)">
+                    <g class="anim-float">
+                      <circle r="22" fill="#ffe68a" opacity="0.3"/>
+                      <path d="M-10 8 L0 -12 L10 8 Z" fill="#6cc4a1"/>
+                      <circle cy="-6" r="9" fill="#ffe1c4"/>
+                      <path d="M-10 -12 L0 -25 L10 -12 Z" fill="#f3a655"/>
+                    </g>
+                  </g>
+                  <g transform="translate(162, 210)">
+                    <g class="anim-float">
+                      <circle r="22" fill="#ffe68a" opacity="0.3"/>
+                      <path d="M-10 8 L0 -12 L10 8 Z" fill="#7fa6f0"/>
+                      <circle cy="-6" r="9" fill="#ffe1c4"/>
+                      <path d="M-10 -12 L0 -25 L10 -12 Z" fill="#e87a90"/>
+                    </g>
+                  </g>
                 </g>
               </svg>
             `,
             bindEvents(container) {
-              const sw = container.querySelector('#b2p5-switch');
+              const lamp = container.querySelector('#b2p5-lamp');
               const bg = container.querySelector('#b2p5-bg');
+              const dim = container.querySelector('#b2p5-dim');
+              const glow = container.querySelector('#b2p5-glow');
+              const shade = container.querySelector('#b2p5-shade');
               const elves = container.querySelector('#b2p5-elves');
-              const btn = container.querySelector('#b2p5-btn');
-              const label = container.querySelector('#b2p5-label');
               let dark = false;
-              sw.addEventListener('click', (e) => {
+              lamp.addEventListener('click', (e) => {
                 e.stopPropagation();
                 dark = !dark;
                 if (dark) {
                   SoundFX.lullaby();
-                  bg.setAttribute('fill', '#0d1226');
+                  bg.setAttribute('fill', '#141a33');
+                  dim.setAttribute('opacity', '0.55');
+                  glow.setAttribute('opacity', '0');
+                  shade.setAttribute('fill', '#4a5478');
                   elves.setAttribute('opacity', '1');
-                  btn.setAttribute('fill', '#34416b');
-                  label.textContent = '晚安 🌙';
                 } else {
                   SoundFX.chime();
-                  bg.setAttribute('fill', '#262952');
-                  elves.setAttribute('opacity', '0.15');
-                  btn.setAttribute('fill', '#f3a655');
-                  label.textContent = '点击关灯';
+                  bg.setAttribute('fill', '#2e3357');
+                  dim.setAttribute('opacity', '0');
+                  glow.setAttribute('opacity', '0.55');
+                  shade.setAttribute('fill', '#ffd982');
+                  elves.setAttribute('opacity', '0.12');
                 }
               });
             }
